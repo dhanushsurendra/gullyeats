@@ -113,12 +113,12 @@ void main() {
 
     // FLT-VEN-054: delete asks first; Cancel keeps it, Delete cancels it.
     // The QR order is the newest, so its card (and delete button) is first.
-    await tester.tap(find.byIcon(Icons.delete_outline).first);
+    await tester.tap(find.byIcon(Icons.delete_outline_rounded).first);
     await waitFor(tester, find.text('Are you sure you want to delete this order?'));
     await tester.tap(find.text('Cancel'));
     await idle(tester);
     expect(await orderStatus(v, qr['_id'] as String), 'PENDING');
-    await tester.tap(find.byIcon(Icons.delete_outline).first);
+    await tester.tap(find.byIcon(Icons.delete_outline_rounded).first);
     await waitFor(tester, find.text('Delete'));
     await tester.tap(find.text('Delete'));
     await waitFor(tester, find.text('Order cancelled'));

@@ -160,7 +160,7 @@ void main() {
     final admin = await adminToken();
     expect((await api('POST', '/admin/carts/${v['cartId']}/suspend', token: admin, body: {'reason': 'QA'}))['status'], 200);
     try {
-      await waitFor(tester, find.text('Cart Details'));
+      await waitFor(tester, find.text('Language Preferences'));
       await noSnackBar(tester);
       // Pull the new state (closed by the suspend) by leaving and reopening Profile.
       await _nav(tester, 'Orders');

@@ -220,7 +220,7 @@ test.describe('admin', () => {
   test('ADM-057 the dashboard offline, then back: it loads again without signing in again', async ({ page, context }) => {
     await signIn(page)
     await page.goto('/orders')
-    await expect(page.getByText(/Showing \d+ orders/)).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText(/Newest first · showing \d+/)).toBeVisible({ timeout: 30_000 })
     await context.setOffline(true)
     await page.getByRole('link', { name: 'Payments' }).first().click().catch(() => {})
     await page.waitForTimeout(1000)

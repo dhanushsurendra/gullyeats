@@ -2,7 +2,7 @@
 // smaller. The vendor app's "Mark refunded" (owner or staff) is driven through its API;
 // the customer and admin sides in the browser.
 import { test, expect } from '@playwright/test'
-import { adminLogin, call, onboardVendor, placeOrder, qaPhone, secrets, vendorOrder } from './helpers.js'
+import { adminLogin, call, onboardVendor, placeOrder, qaPhone, secrets, vendorOrder, adminSearch } from './helpers.js'
 import { ADMIN } from './urls.js'
 
 let v, admin, staffToken
@@ -140,13 +140,13 @@ test.describe('admin', () => {
     const o = await cancelledPaid()
     await signIn(page)
     await page.goto('/collections?refunds=owed')
-    await page.getByPlaceholder('Filter tables…').fill(v.cartName)
+    await adminSearch(page).fill(v.cartName)
     const row = page.getByRole('row').filter({ hasText: `#${o.number}` })
     await expect(row).toContainText('₹62')
     await expect(row).toContainText('Cancelled')
     await call('PUT', `/orders/mark-refunded/${o.id}`, { token: staffToken })
     await page.reload()
-    await page.getByPlaceholder('Filter tables…').fill(v.cartName)
+    await adminSearch(page).fill(v.cartName)
     await expect(page.getByRole('row').filter({ hasText: `#${o.number}` })).toHaveCount(0)
   })
 
@@ -159,7 +159,7 @@ test.describe('admin', () => {
     await page.goto('/collections')
     await page.getByRole('button', { name: 'Customer says not refunded' }).click()
     await expect(page).toHaveURL(/refunds=flagged/)
-    await page.getByPlaceholder('Filter tables…').fill(v.cartName)
+    await adminSearch(page).fill(v.cartName)
     const row = page.getByRole('row').filter({ hasText: `#${o.number}` })
     await expect(row).toContainText('₹62')
     await expect(row).toContainText('QA-Staff (staff)')
@@ -170,7 +170,7 @@ test.describe('admin', () => {
     const log = (await call('GET', '/admin/actions?action=RESOLVE_REFUND_FLAG&limit=10', { token: admin })).body.data.items
     expect(log.find((a) => a.target.startsWith(`#${o.number} `))).toMatchObject({ by: 'QA Admin', details: { reason: 'QA called the cart, paid in cash' } })
     await page.reload()
-    await page.getByPlaceholder('Filter tables…').fill(v.cartName)
+    await adminSearch(page).fill(v.cartName)
     await expect(page.getByRole('row').filter({ hasText: `#${o.number}` })).toHaveCount(0)
   })
 

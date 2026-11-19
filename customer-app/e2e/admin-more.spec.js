@@ -3,7 +3,7 @@
 // numbers, Insights, Collections and Payments exports, Actions, the moderation queues,
 // Feedback paging, login limits and search.
 import { test, expect } from '@playwright/test'
-import { adminLogin, backdate, call, confess, customerOrder, onboardVendor, paidOrder, secrets } from './helpers.js'
+import { adminLogin, backdate, call, confess, customerOrder, onboardVendor, paidOrder, secrets, adminSearch } from './helpers.js'
 import { ADMIN } from './urls.js'
 
 test.use({ baseURL: ADMIN, viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false })
@@ -19,7 +19,7 @@ const inr = (n = 0) => {
   if (a >= 1e5) return `₹${(n / 1e5).toFixed(2)}L`
   return `₹${Math.round(n).toLocaleString('en-IN')}`
 }
-const search = (page, text) => page.getByPlaceholder('Filter tables…').fill(text)
+const search = (page, text) => adminSearch(page).fill(text)
 // The dashboard card (Card: div.rise.rounded-2xl) that holds this heading.
 const card = (page, title) => page.locator('div.rise.rounded-2xl').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
 const kpi = (page, label) => page.locator('div').filter({ has: page.getByText(label, { exact: true }) })
@@ -33,34 +33,39 @@ async function signIn(page) {
 }
 const overview = async (q) => (await call('GET', `/admin/overview?${q}`, { token: admin })).body.data.kpis
 
-test('ADM-037 date range: Today, 7 Days, 30 Days, This Month and a custom range all match the API', async ({ page }) => {
+test('ADM-037 date range: Today, 7 days, This month, 30 days and a custom range all match the API', async ({ page }) => {
   test.setTimeout(150_000)
   await paidOrder(v)
   await signIn(page)
+  // The date control sits on the page it filters (components/DateRange.jsx); Revenue opens on 30 days.
   await page.goto('/revenue')
-  for (const [label, q] of [['Today', 'range=today'], ['7 Days', 'range=7d'], ['30 Days', 'range=30d'], ['This Month', 'range=month']]) {
-    const req = page.waitForRequest((r) => r.url().includes('/admin/overview') && r.url().includes(q))
-    await page.locator('header').getByRole('button', { name: label, exact: true }).click()
-    await req
+  for (const [label, q] of [['Today', 'range=today'], ['7 days', 'range=7d'], ['This month', 'range=month'], ['30 days', 'range=30d']]) {
+    // /admin/overview takes 3-5 s on the dev DB: wait for the answer, not the request.
+    const res = page.waitForResponse((r) => r.url().includes('/admin/overview') && r.url().includes(q), { timeout: 60_000 })
+    await page.getByRole('button', { name: label, exact: true }).click()
+    await res
+    // The page's default range (30 days) is left out of the URL.
+    if (q !== 'range=30d') await expect(page).toHaveURL(new RegExp(q))
     const k = await overview(q)
-    await expect(kpi(page, 'GMV (selected range)').filter({ hasText: inr(k.orderGmvRange) }).first(), label).toBeVisible()
-    await expect(kpi(page, 'Platform fee earned').filter({ hasText: inr(k.platformFeeRange) }).first(), label).toBeVisible()
+    await expect(kpi(page, 'GMV').filter({ hasText: inr(k.orderGmvRange) }).first(), label).toBeVisible()
+    await expect(kpi(page, 'Fees earned').filter({ hasText: inr(k.platformFeeRange) }).first(), label).toBeVisible()
   }
   // Custom: Cancel keeps the old range; Apply uses the dates.
-  await page.locator('header').getByRole('button', { name: 'Custom', exact: true }).click()
-  await expect(page.getByText('Custom Date Range')).toBeVisible()
+  await page.getByRole('button', { name: 'Custom', exact: true }).click()
+  await expect(page.getByText('Custom dates')).toBeVisible()
   await page.getByRole('button', { name: 'Cancel' }).click()
-  await expect(page.getByText('Custom Date Range')).toHaveCount(0)
+  await expect(page.getByText('Custom dates')).toHaveCount(0)
+  await expect(page).not.toHaveURL(/from=/)
   const day = (n) => new Date(Date.now() + 5.5 * 3600e3 - n * 864e5).toISOString().slice(0, 10)
-  await page.locator('header').getByRole('button', { name: 'Custom', exact: true }).click()
+  await page.getByRole('button', { name: 'Custom', exact: true }).click()
   const dates = page.locator('input[type=date]')
   await dates.nth(0).fill(day(10))
   await dates.nth(1).fill(day(0))
-  const req = page.waitForRequest((r) => r.url().includes('/admin/overview') && r.url().includes(`startDate=${day(10)}`))
+  const res = page.waitForResponse((r) => r.url().includes('/admin/overview') && r.url().includes(`startDate=${day(10)}`), { timeout: 60_000 })
   await page.getByRole('button', { name: 'Apply' }).click()
-  await req
+  await res
   const k = await overview(`startDate=${day(10)}&endDate=${day(0)}`)
-  await expect(kpi(page, 'GMV (selected range)').filter({ hasText: inr(k.orderGmvRange) }).first()).toBeVisible()
+  await expect(kpi(page, 'GMV').filter({ hasText: inr(k.orderGmvRange) }).first()).toBeVisible()
 })
 
 test('ADM-038 dark mode switches and is remembered', async ({ page }) => {
@@ -76,16 +81,21 @@ test('ADM-038 dark mode switches and is remembered', async ({ page }) => {
 
 test('ADM-039 every sidebar link opens its page; on a phone the menu opens and closes', async ({ page }) => {
   await signIn(page)
-  const pages = [['Owners', '/owners', 'Owners'], ['Carts', '/restaurants', 'Restaurants / Carts'], ['Orders', '/orders', 'Orders'],
-    ['Moderation', '/moderation', 'Moderation'], ['Analytics', '/analytics', 'Analytics'], ['Revenue', '/revenue', 'Revenue'],
-    ['Business', '/insights', 'Business Insights'], ['Payments', '/payments', 'Payments'], ['Collections', '/collections', 'Collections'],
+  // Link names as in components/Sidebar.jsx, titles as in components/Topbar.jsx. Some links carry a count badge.
+  const pages = [['Owners', '/owners', 'Owners'], ['Carts', '/restaurants', 'Carts'], ['Orders', '/orders', 'Orders'],
+    ['Moderation', '/moderation', 'Moderation'], ['Dishes', '/dishes', 'Dishes'], ['Area alerts', '/area-alerts', 'Area alerts'],
+    ['Send message', '/broadcast', 'Send message'], ['Notifications', '/notifications', 'Notifications'], ['Revenue', '/revenue', 'Revenue'],
+    ['Business', '/insights', 'Business'], ['Payments', '/payments', 'Payments'], ['Collections', '/collections', 'Collections'],
     ['Action log', '/actions', 'Action log'], ['Feedback', '/feedback', 'Feedback'], ['Settings', '/settings', 'Settings'],
     ['Dashboard', '/', 'Dashboard']]
   for (const [link, path, title] of pages) {
-    await page.getByRole('link', { name: link, exact: true }).first().click()
+    await page.getByRole('link', { name: new RegExp(`^${link}( \\d+\\+?)?$`) }).first().click()
     await expect(page).toHaveURL(new RegExp(`${path === '/' ? '/$' : path}`))
     await expect(page.locator('header').getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible()
   }
+  // The old Analytics page now opens Revenue.
+  await page.goto('/analytics')
+  await expect(page).toHaveURL(/\/revenue/)
   await page.setViewportSize({ width: 375, height: 800 })
   await page.getByRole('button', { name: 'Open menu' }).click()
   await page.getByRole('link', { name: 'Payments', exact: true }).last().click()
@@ -108,21 +118,28 @@ test('ADM-040 Attention Required lists overdue fees and Review opens Collections
   await expect(page).toHaveURL(/\/collections$/)
 })
 
-test('ADM-041 the activity feed shows a new order with its number, amount and cart', async ({ page }) => {
-  const o = await paidOrder(v, 2)
+test('ADM-041 the activity feed shows platform events (a new cart), not each order', async ({ page }) => {
+  const nv = await onboardVendor({ cartName: `QA-Feed ${Date.now() % 1e5}` })
+  const o = await paidOrder(nv)
   await signIn(page)
-  await expect(card(page, 'Platform Activity')).toContainText(`Order #${o.body.data.orderNumber} · ₹${o.body.data.totalPrice} · ${v.cartName}`, { timeout: 30_000 })
+  const feed = card(page, 'Platform Activity')
+  await expect(feed).toContainText(`Restaurant added"${nv.cartName}"`, { timeout: 30_000 })
+  // Orders are left out on purpose (pages/Dashboard.jsx); the API still lists them.
+  await expect(feed).not.toContainText(`Order #${o.body.data.orderNumber} · ₹${o.body.data.totalPrice} · ${nv.cartName}`)
+  const items = (await call('GET', '/admin/activity', { token: admin })).body.data
+  expect(items.some((a) => a.text === `Order #${o.body.data.orderNumber} · ₹${o.body.data.totalPrice} · ${nv.cartName}`)).toBe(true)
 })
 
-test('ADM-042 charts: each revenue period loads its series; the order overview renders', async ({ page }) => {
+test('ADM-042 charts: each date range loads its series and both charts render', async ({ page }) => {
   await signIn(page)
-  await page.goto('/analytics')
-  for (const [label, period] of [['7 Days', '7d'], ['30 Days', '30d'], ['3 Months', '3m'], ['12 Months', '12m']]) {
-    const res = page.waitForResponse((r) => r.url().includes('/admin/series') && r.url().includes(`period=${period}`))
-    await card(page, 'Revenue & Orders').getByRole('button', { name: label, exact: true }).click()
+  await page.goto('/revenue')
+  for (const [label, q] of [['7 days', 'range=7d'], ['This month', 'range=month'], ['Today', 'range=today'], ['30 days', 'range=30d']]) {
+    const res = page.waitForResponse((r) => r.url().includes('/admin/series') && r.url().includes(q))
+    await page.getByRole('button', { name: label, exact: true }).click()
     expect((await res).status(), label).toBe(200)
   }
-  await expect(page.getByRole('heading', { name: 'Order Overview' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Fees collected & orders · last 30 days' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Orders by state · last 30 days' })).toBeVisible()
   await expect(page.locator('.recharts-surface').first()).toBeVisible()
 })
 
@@ -161,7 +178,9 @@ test('ADM-044 Carts filters (status, location, owner, sort) and an owner\'s View
   // Owners > View shows only that owner's carts.
   await page.goto('/owners')
   await search(page, v.vendorId)
-  await page.getByRole('row').filter({ has: page.getByRole('button', { name: 'View' }) }).getByRole('button', { name: 'View' }).click()
+  const owner = page.getByRole('row').filter({ has: page.getByRole('button', { name: 'View' }) })
+  await expect(owner).toHaveCount(1) // the server search has filtered the list
+  await owner.getByRole('button', { name: 'View' }).click()
   await expect(page).toHaveURL(/\/restaurants\?ownerId=/)
   await search(page, '')
   await expect(page.getByText(/1 carts · one owner/)).toBeVisible()
@@ -246,9 +265,13 @@ test('ADM-048 Payments: CSV export with every column, and scrolling loads more w
   const csv = await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c).toString('utf8'))
   expect(csv.split('\n')[0]).toMatch(/Cart.*Owner.*Billing days.*Orders billed.*Platform fee \(INR\).*Status.*Verified at.*Source.*Refunded.*Created at/)
   const shown = page.getByText(/Newest first · showing \d+/)
-  const first = await shown.textContent()
-  await page.mouse.wheel(0, 50000)
-  await expect(shown).not.toHaveText(first, { timeout: 30_000 })
+  // Scrolling loads more only when there is a second page (30 a page).
+  const more = (await call('GET', '/admin/payments?limit=30', { token: admin })).body.pagination?.hasMore
+  if (more) {
+    const first = await shown.textContent()
+    await page.mouse.wheel(0, 50000)
+    await expect(shown).not.toHaveText(first, { timeout: 30_000 })
+  }
   const keys = await page.getByRole('row').evaluateAll((r) => r.slice(1).map((x) => x.textContent))
   expect(new Set(keys).size).toBe(keys.length)
 })
@@ -349,7 +372,7 @@ test('ADM-054 the search box filters every list page', async ({ page }) => {
   const o = await paidOrder(v)
   await signIn(page)
   await page.goto('/orders')
-  await expect(page.getByText(/Showing \d+ orders/)).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText(/Newest first · showing \d+/)).toBeVisible({ timeout: 30_000 })
   await search(page, v.cartName)
   const rows = page.getByRole('row')
   await expect.poll(async () => [...new Set(await rows.evaluateAll((r) => r.slice(1).map((x) => x.children[1]?.textContent)))]).toEqual([v.cartName])

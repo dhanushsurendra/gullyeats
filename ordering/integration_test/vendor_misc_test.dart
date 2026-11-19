@@ -108,7 +108,7 @@ void main() {
     await netOff(tester);
     await tester.tap(find.text(en.switchCartCaps));
     await idle(tester, ms: 2000);
-    if (find.text(en.switchCartCaps).evaluate().isNotEmpty && find.text(en.welcome).evaluate().isEmpty) {
+    if (find.text(en.switchCartCaps).evaluate().isNotEmpty && find.text(en.welcome.toUpperCase()).evaluate().isEmpty) {
       await tapText(tester, v['cartName'] as String); // the pick was missed: pick again
       await idle(tester, ms: 300);
       await tester.tap(find.text(en.switchCartCaps));

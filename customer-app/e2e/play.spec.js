@@ -169,9 +169,10 @@ test('RCT-106 adding a phone number from the game: checked, saved on the order, 
   const id = await openGame(page)
   await page.getByRole('button', { name: /Keep your rank across orders/ }).click()
   const input = page.locator('#save-phone')
+  // Checked while typing (utils/phone.js, 60d0259): Save stays off until it's a mobile number.
   await input.fill('1234567890')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(page.getByText('Enter a valid 10-digit mobile number.')).toBeVisible()
+  await expect(page.getByText('Invalid number: mobile numbers start with 6, 7, 8 or 9')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
   const phone = `60000999${String(Date.now() % 100).padStart(2, '0')}`
   await input.fill(phone)
   await page.getByRole('button', { name: 'Save', exact: true }).click()

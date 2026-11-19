@@ -19,7 +19,7 @@ async function signIn(page) {
   await expect(page).not.toHaveURL(/\/login/)
 }
 const insights = async (page, kind) => {
-  const r = await page.request.get(`${API}/admin/insights/${kind}?days=7`)
+  const r = await page.request.get(`${API}/admin/insights/${kind}?range=7d`)
   expect(r.status()).toBe(200)
   return (await r.json()).data
 }
@@ -69,13 +69,14 @@ test('ADM-062 GullyPulse counts a new post and its poster', async ({ page }) => 
   await page.screenshot({ path: 'test-results/insights-pulse.png', fullPage: true })
 })
 
-test('ADM-063 the 7/30-day switch is kept in the address and changes the range', async ({ page }) => {
+test('ADM-063 the date control is kept in the address and changes the range', async ({ page }) => {
   await signIn(page)
+  // The tab's own date control (components/DateRange.jsx), sent as ?range=.
   await page.goto('/insights?tab=pulse')
-  const seven = page.waitForResponse((r) => r.url().includes('/insights/pulse?days=7'))
-  await page.getByRole('button', { name: 'Last 7 days' }).click()
+  const seven = page.waitForResponse((r) => r.url().includes('/insights/pulse') && r.url().includes('range=7d'), { timeout: 60_000 })
+  await page.getByRole('button', { name: '7 days', exact: true }).click()
   await seven
-  await expect(page).toHaveURL(/tab=pulse.*days=7|days=7.*tab=pulse/)
+  await expect(page).toHaveURL(/tab=pulse.*range=7d|range=7d.*tab=pulse/)
   await page.reload()
   await expect(page.getByText('Activity per day')).toBeVisible()
   const ticks = page.locator('.recharts-xAxis .recharts-cartesian-axis-tick')

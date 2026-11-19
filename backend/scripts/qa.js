@@ -37,6 +37,20 @@ async function setup(db) {
   )
   fs.writeFileSync(SECRETS, JSON.stringify({ adminEmail: QA_ADMIN, adminPassword: password }, null, 2))
   console.log(`QA admin ready; login saved to ${SECRETS}`)
+
+  // A fresh dev DB has no truth lines, and GET /orders/get-truth-line (the e2e
+  // backend's readiness URL) answers 404 without one.
+  if (!(await db.collection('truthlines').countDocuments())) {
+    const now = new Date()
+    await db.collection('truthlines').insertMany(
+      [
+        'The best food in the city is cooked on four wheels.',
+        'Every cart has a regular who never needs to order out loud.',
+        'Good chutney is a secret nobody ever writes down.',
+      ].map((text) => ({ text, createdAt: now, updatedAt: now })),
+    )
+    console.log('Truth lines added')
+  }
 }
 
 async function cleanup(db) {
