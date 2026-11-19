@@ -24,7 +24,7 @@ export default function ActivityFeed({ items, loading, error }) {
     <Card className='h-full min-w-0'>
       <CardHeader
         title='Platform Activity'
-        subtitle='Live feed · refreshes every 30s'
+        subtitle='Live feed · refreshes every minute'
         right={
           <span className='inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2 
           py-px text-[11px] font-semibold text-brand-600'>

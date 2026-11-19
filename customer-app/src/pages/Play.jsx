@@ -261,7 +261,8 @@ function Arcade({ def }) {
 
   // Food's ready: pause and say so, once. Other changes only update the pill.
   const status = order?.status
-  const askPhone = Boolean(ownKey) && Boolean(order) && !order.phoneNumber && linked !== 'done'
+  // Kept while it says "Saved": saving gives the order its number straight away.
+  const askPhone = Boolean(ownKey) && Boolean(order) && (!order.phoneNumber || linked === 'just') && linked !== 'done'
   const savePlayer = (compact) => (
     <SavePlayer orderKey={key} compact={compact} saved={linked === 'just'} onSaved={() => setLinked('just')} />
   )
