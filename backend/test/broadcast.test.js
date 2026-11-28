@@ -32,7 +32,8 @@ beforeEach(async () => {
   for (const m of [User, Cart, Order, AdminAction]) await m.collection.deleteMany({})
   const many = Array.from({ length: 501 }, (_, i) => `v${i}`)
   let n = 0
-  const u = (doc) => ({ userId: `T${n++}`, disabledAt: null, ...doc })
+  // A phone each: the unique phoneNumber index may already be built (two nulls collide).
+  const u = (doc) => ({ userId: `T${n}`, phoneNumber: `90000000${n++}`, disabledAt: null, ...doc })
   await User.collection.insertMany([
     u({ _id: oBusy, role: 'vendor', name: 'Busy', pushIds: many }), // 501 phones: two Firebase batches
     u({ _id: oUnpaid, role: 'vendor', pushIds: ['p-unpaid'] }),

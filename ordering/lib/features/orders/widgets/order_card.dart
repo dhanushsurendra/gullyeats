@@ -528,6 +528,10 @@ class _OrderCardState extends State<OrderCard>
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
+            // Device tests find the buttons by these keys.
+            key: onTap == null
+                ? null
+                : ValueKey(status == "PAID" ? 'serve' : 'paid'),
             borderRadius: BorderRadius.circular(26),
             onTap: onTap,
             child: AnimatedSize(

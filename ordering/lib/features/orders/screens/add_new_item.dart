@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ordering/core/error/app_exceptions.dart';
@@ -42,7 +41,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
   String? _nameError;
   String? _priceError;
 
-  File? _capturedPhoto;
+  XFile? _capturedPhoto;
   bool _photoUploaded = false;
   bool _isUploadingPhoto = false;
   bool _isLoading = false;
@@ -144,7 +143,10 @@ class _AddItemScreenState extends State<AddItemScreen> {
   Future<void> _openCamera() async {
     setState(() => _isLoading = true);
 
-    final status = await Permission.camera.request();
+    final status = kIsWeb
+        // Safari asks for the camera itself when it opens.
+        ? PermissionStatus.granted
+        : await Permission.camera.request();
 
     if (status.isDenied || status.isPermanentlyDenied) {
       if (mounted) {
@@ -166,13 +168,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
       return;
     }
 
-    final picker = ImagePicker();
-
-    final XFile? photo = await picker.pickImage(
-      source: ImageSource.camera,
-      preferredCameraDevice: CameraDevice.rear,
-      imageQuality: 90,
-    );
+    final photo = await pickPhoto(ImageSource.camera);
 
     if (!mounted) return;
 
@@ -180,7 +176,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
       _isLoading = false;
 
       if (photo != null) {
-        _capturedPhoto = File(photo.path);
+        _capturedPhoto = photo;
       }
     });
   }
@@ -255,16 +251,11 @@ class _AddItemScreenState extends State<AddItemScreen> {
     setState(() => _isUploadingPhoto = true);
 
     try {
-      final picker = ImagePicker();
-
-      final XFile? photo = await picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 90,
-      );
+      final photo = await pickPhoto(ImageSource.gallery);
 
       if (photo != null && mounted) {
         setState(() {
-          _capturedPhoto = File(photo.path);
+          _capturedPhoto = photo;
         });
       }
     } finally {
@@ -379,7 +370,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
           child: hasPhoto
               ? Stack(
                   children: [
-                    Image.file(
+                    pickedImage(
                       _capturedPhoto!,
                       // Decode at screen width, not the full 1600px upload.
                       cacheWidth: previewWidth(context),

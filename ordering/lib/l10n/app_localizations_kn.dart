@@ -684,7 +684,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get paymentReceivedUnlocked =>
-      'ಪಾವತಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಕಾರ್ಟ್ ಅನ್‌ಲಾಕ್ ಆಗಿದೆ.';
+      'ಶುಲ್ಕ ಜಮಾ ಆಗಿದೆ. ನೀವು ಮತ್ತೆ ಆರ್ಡರ್ ಪಡೆಯಬಹುದು.';
 
   @override
   String get unableToOpenGateway => 'ಪಾವತಿ ಗೇಟ್‌ವೇ ತೆರೆಯಲು ಆಗಲಿಲ್ಲ.';
@@ -699,7 +699,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get paymentVerifiedUnlocked =>
-      'ಪಾವತಿ ದೃಢೀಕರಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಕಾರ್ಟ್ ಅನ್‌ಲಾಕ್ ಆಗಿದೆ.';
+      'ಪಾವತಿ ದೃಢೀಕರಿಸಲಾಗಿದೆ. ಶುಲ್ಕ ಜಮಾ ಆಗಿದೆ, ನೀವು ಮತ್ತೆ ಆರ್ಡರ್ ಪಡೆಯಬಹುದು.';
 
   @override
   String get paymentVerificationPending =>
@@ -727,7 +727,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String payAndUnlockNow(String amount) {
-    return '₹$amount ಪಾವತಿಸಿ, ಈಗಲೇ ಅನ್‌ಲಾಕ್ ಮಾಡಿ';
+    return 'ಈಗಲೇ ₹$amount ಜಮಾ ಮಾಡಿ';
   }
 
   @override
@@ -743,11 +743,11 @@ class AppLocalizationsKn extends AppLocalizations {
   String get partiallyPaidCaps => 'ಭಾಗಶಃ ಪಾವತಿ';
 
   @override
-  String get platformFeePending => 'ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕ ಬಾಕಿ';
+  String get platformFeePending => 'ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕ ಜಮಾ ಬಾಕಿ';
 
   @override
   String get storeLockedPayRazorpay =>
-      'ನಿಮ್ಮ ಅಂಗಡಿ ಲಾಕ್ ಆಗಿದೆ. ಅನ್‌ಲಾಕ್ ಮಾಡಲು Razorpay ಮೂಲಕ ಸುರಕ್ಷಿತವಾಗಿ ಪಾವತಿಸಿ.';
+      'ಹೊಸ ಆರ್ಡರ್‌ಗಳು ನಿಂತಿವೆ. ಹಿಂದಿನ ಆರ್ಡರ್‌ಗಳಲ್ಲಿ ಗ್ರಾಹಕರು ಕೊಟ್ಟ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕವನ್ನು ಜಮಾ ಮಾಡಿ, ಮತ್ತೆ ಆರ್ಡರ್ ಪಡೆಯಿರಿ.';
 
   @override
   String get securePaymentsRazorpay => 'ಸುರಕ್ಷಿತ ಪಾವತಿ · Razorpay ಮೂಲಕ';
@@ -807,14 +807,14 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get cartLockedFeePending =>
-      'ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಪಾವತಿ ಬಾಕಿ ಇರುವುದರಿಂದ ನಿಮ್ಮ ಕಾರ್ಟ್ ಈಗ ಲಾಕ್ ಆಗಿದೆ.';
+      'ಹಿಂದಿನ ಆರ್ಡರ್‌ಗಳ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕ ಜಮಾ ಆಗುವವರೆಗೆ ಹೊಸ ಆರ್ಡರ್‌ಗಳು ನಿಂತಿವೆ.';
 
   @override
   String get amountDue => 'ಬಾಕಿ ಮೊತ್ತ';
 
   @override
   String payAndUnlock(String amount) {
-    return '₹$amount ಪಾವತಿಸಿ, ಅನ್‌ಲಾಕ್ ಮಾಡಿ';
+    return '₹$amount ಜಮಾ ಮಾಡಿ';
   }
 
   @override
@@ -1104,23 +1104,34 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String feeLocksAt(String time) {
-    return 'ಆರ್ಡರ್ ಪಡೆಯುತ್ತಿರಲು $time ಒಳಗೆ ಪಾವತಿಸಿ';
+    return 'ಆರ್ಡರ್ ಪಡೆಯುತ್ತಿರಲು $time ಒಳಗೆ ಜಮಾ ಮಾಡಿ';
   }
 
   @override
   String feeDueBanner(String time, String amount) {
-    return 'ನಿಮ್ಮ ಕಾರ್ಟ್ $time ಕ್ಕೆ ಲಾಕ್ ಆಗುತ್ತದೆ. ಆರ್ಡರ್ ಪಡೆಯುತ್ತಿರಲು ಈಗಲೇ ₹$amount ಪಾವತಿಸಿ.';
+    return 'ಆರ್ಡರ್ ಪಡೆಯುತ್ತಿರಲು ಗ್ರಾಹಕರ ₹$amount ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕವನ್ನು $time ಒಳಗೆ ಜಮಾ ಮಾಡಿ.';
   }
 
   @override
   String get payNowCaps => 'ಈಗ ಪಾವತಿಸಿ';
 
   @override
-  String get payEarlySubtitle => 'ಲಾಕ್ ಸಮಯದ ನಂತರವೂ ಆರ್ಡರ್ ಪಡೆಯಲು ಈಗಲೇ ಪಾವತಿಸಿ.';
+  String get payEarlySubtitle =>
+      'ಹೊಸ ಆರ್ಡರ್ ಪಡೆಯುತ್ತಿರಲು, ಹಿಂದಿನ ಆರ್ಡರ್‌ಗಳಲ್ಲಿ ಗ್ರಾಹಕರು ಕೊಟ್ಟ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕವನ್ನು ಜಮಾ ಮಾಡಿ.';
 
   @override
   String get askOwnerToPay =>
-      'ಕಾರ್ಟ್ ಅನ್‌ಲಾಕ್ ಮಾಡಲು ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕ ಪಾವತಿಸಲು ಕಾರ್ಟ್ ಮಾಲೀಕರಿಗೆ ತಿಳಿಸಿ.';
+      'ಕಾರ್ಟ್ ಮತ್ತೆ ಆರ್ಡರ್ ಪಡೆಯಲು ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕ ಜಮಾ ಮಾಡುವಂತೆ ಕಾರ್ಟ್ ಮಾಲೀಕರಿಗೆ ತಿಳಿಸಿ.';
+
+  @override
+  String get updateRequiredTitle => 'GullyEats ಅಪ್‌ಡೇಟ್ ಮಾಡಿ';
+
+  @override
+  String get updateRequiredBody =>
+      'ಆ್ಯಪ್‌ನ ಈ ಆವೃತ್ತಿ ಇನ್ನು ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ. ಆರ್ಡರ್ ಪಡೆಯುತ್ತಿರಲು ಇದನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಿ.';
+
+  @override
+  String get updateNowCaps => 'ಈಗಲೇ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ';
 
   @override
   String get sessionExpired =>
@@ -1550,4 +1561,15 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get voiceWaveOff => 'ಫೋನ್ ಮೇಲೆ ಕೈ ಆಡಿಸಿ ಮಾತನಾಡಿ: ಆಫ್';
+
+  @override
+  String get webPushBanner =>
+      'GullyEats ಮುಚ್ಚಿದ್ದರೂ ಅಥವಾ ಫೋನ್ ಲಾಕ್ ಆಗಿದ್ದರೂ ಹೊಸ ಆರ್ಡರ್‌ಗಳ ಸೂಚನೆ ಪಡೆಯಿರಿ.';
+
+  @override
+  String get webPushTurnOnCaps => 'ಅಲರ್ಟ್ ಆನ್ ಮಾಡಿ';
+
+  @override
+  String get webPushAddToHome =>
+      'GullyEats ಮುಚ್ಚಿದಾಗಲೂ ಹೊಸ ಆರ್ಡರ್‌ಗಳನ್ನು ಕೇಳಲು ಇದನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ: Share ಒತ್ತಿ, ನಂತರ “Add to Home Screen”, ಮತ್ತು ಅಲ್ಲಿಂದ ತೆರೆಯಿರಿ.';
 }

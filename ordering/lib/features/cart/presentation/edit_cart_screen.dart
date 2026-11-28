@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
@@ -47,7 +46,7 @@ class _EditCartScreenState extends State<EditCartScreen> {
   late double _longitude;
   Placemark? _pendingPlacemark;
 
-  File? _newPhoto;
+  XFile? _newPhoto;
   String? _currentImageUrl;
 
   bool _isSaving = false;

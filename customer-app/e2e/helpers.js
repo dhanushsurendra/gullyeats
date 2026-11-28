@@ -137,3 +137,7 @@ export async function vendorOrder(v, id) {
   const d = (await call('GET', `/orders/orders-today/${v.cartId}`, { token: v.token })).body.data
   return (Array.isArray(d) ? d : d.orders || []).find((o) => o._id === id)
 }
+
+// The admin page's own search box (hooks/useSearchBox.jsx: an input beside a search icon).
+// It updates ?q= 300ms after typing stops, and paged lists search on the server.
+export const adminSearch = (page) => page.locator('label').filter({ has: page.locator('svg.lucide-search') }).locator('input')

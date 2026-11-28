@@ -14,29 +14,31 @@
 # Usage, from ordering/:  bash integration_test/watch.sh flutter test integration_test/<file> -d <device> ...
 ADB=${ADB:-adb}
 command -v "$ADB" >/dev/null || ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
+# Commands run inside the read loop must not read stdin: `adb shell` would swallow the test's next lines.
+adb_() { "$ADB" "$@" < /dev/null; }
 set -o pipefail
 "$@" 2>&1 | while IFS= read -r line; do
   printf '%s\n' "$line"
   case "$line" in
-    *">>> NET-OFF"*) "$ADB" reverse --remove tcp:5050 ;;
-    *">>> NET-ON"*) "$ADB" reverse tcp:5050 tcp:5050 >/dev/null ;;
-    *">>> RADIO-OFF"*) "$ADB" shell svc wifi disable; "$ADB" shell svc data disable ;;
-    *">>> RADIO-ON"*) "$ADB" shell svc wifi enable; "$ADB" shell svc data enable ;;
-    *">>> RAZORPAY FAIL"*) bash "$(dirname "$0")/razorpay.sh" 4100280000070002 failure ;;
-    *">>> RAZORPAY PAY"*) bash "$(dirname "$0")/razorpay.sh" 4100280000001007 success ;;
+    *">>> NET-OFF"*) adb_ reverse --remove tcp:5050 ;;
+    *">>> NET-ON"*) adb_ reverse tcp:5050 tcp:5050 >/dev/null ;;
+    *">>> RADIO-OFF"*) adb_ shell svc wifi disable; adb_ shell svc data disable ;;
+    *">>> RADIO-ON"*) adb_ shell svc wifi enable; adb_ shell svc data enable ;;
+    *">>> RAZORPAY FAIL"*) bash "$(dirname "$0")/razorpay.sh" 4100280000070002 failure < /dev/null ;;
+    *">>> RAZORPAY PAY"*) bash "$(dirname "$0")/razorpay.sh" 4100280000001007 success < /dev/null ;;
     *">>> KEY-BACK"*)
-      sleep 2; echo "TOP $("$ADB" shell dumpsys activity activities | grep -m1 topResumedActivity)"
-      "$ADB" shell input keyevent 4 ;;
+      sleep 2; echo "TOP $(adb_ shell dumpsys activity activities | grep -m1 topResumedActivity)"
+      adb_ shell input keyevent 4 ;;
     *">>> BACKDATE "*)
       args=${line##*>>> BACKDATE }
-      (cd "$(dirname "$0")/../../backend" && node scripts/qa.js backdate $args) ;;
+      (cd "$(dirname "$0")/../../backend" && node scripts/qa.js backdate $args < /dev/null) ;;
     # After BACKDATE: ">>> BACK" would match it too.
     *">>> BACK"*)
       for _ in 1 2 3 4 5; do
-        "$ADB" shell dumpsys activity activities | grep -m1 topResumedActivity | grep -q messaging || break
-        "$ADB" shell input keyevent 4; sleep 1.5
+        adb_ shell dumpsys activity activities | grep -m1 topResumedActivity | grep -q messaging || break
+        adb_ shell input keyevent 4; sleep 1.5
       done ;;
-    *": FLT-VEN"*) "$ADB" shell pm grant com.gullyeats.vendor android.permission.POST_NOTIFICATIONS 2>/dev/null ;;
+    *": FLT-VEN"*) adb_ shell pm grant com.gullyeats.vendor android.permission.POST_NOTIFICATIONS 2>/dev/null ;;
   esac
 done
 status=$?

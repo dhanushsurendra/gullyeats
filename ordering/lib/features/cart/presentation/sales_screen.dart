@@ -404,6 +404,44 @@ class _SalesScreenState extends State<SalesScreen> {
     );
   }
 
+  /// A stat's label. A word wider than the column (Tamil "துணைத்தொகை")
+  /// would be split mid-letter, so then each word shrinks to fit and lines
+  /// break only between words; otherwise it is a plain centred label.
+  Widget _heroLabel(String label) {
+    final style = AppTextStyles.caption.copyWith(
+      color: AppColors.white.withValues(alpha: 0.7),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scaler = MediaQuery.textScalerOf(context);
+        final words = label.split(' ');
+        final fits = words.every(
+          (w) =>
+              (TextPainter(
+                text: TextSpan(text: w, style: style),
+                textScaler: scaler,
+                textDirection: Directionality.of(context),
+              )..layout()).width <=
+              constraints.maxWidth,
+        );
+        if (fits) {
+          return Text(label, textAlign: TextAlign.center, style: style);
+        }
+        return Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 3,
+          children: [
+            for (final w in words)
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(w, style: style),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _heroStat(String label, num amount) {
     return Expanded(
       child: Column(
@@ -424,13 +462,7 @@ class _SalesScreenState extends State<SalesScreen> {
               ),
             ),
           ),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.caption.copyWith(
-              color: AppColors.white.withValues(alpha: 0.7),
-            ),
-          ),
+          _heroLabel(label),
         ],
       ),
     );

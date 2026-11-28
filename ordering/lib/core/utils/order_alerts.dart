@@ -81,6 +81,30 @@ class OrderAlerts {
     if (mode.vibrate) await _guard(() => Vibration.vibrate(pattern: pattern));
   }
 
+  /// iPhone Safari only lets an <audio> element sound after it was played
+  /// during a tap, and a new order arrives without one. So the web build
+  /// loads the ring at startup ([prepareWebAudio]) and plays it silently on
+  /// the first tap ([unlockWebAudio]); ReleaseMode.stop keeps that element.
+  static Future<void> prepareWebAudio() => _guard(() async {
+        final player = _ringPlayer ??= _newPlayer();
+        await player.setReleaseMode(ReleaseMode.stop);
+        await player.setSource(AssetSource('sounds/paid.wav'));
+      });
+
+  static bool _webAudioUnlocked = false;
+
+  static Future<void> unlockWebAudio() async {
+    final player = _ringPlayer;
+    if (_webAudioUnlocked || player == null) return;
+    _webAudioUnlocked = true;
+    await _guard(() async {
+      await player.setVolume(0);
+      await player.resume();
+      await player.stop();
+      await player.setVolume(1);
+    });
+  }
+
   // No position updates: nothing reads them, and audioplayers' frame-based
   // updater kept scheduling frames after the sound ended, so the app redrew
   // every frame for as long as it stayed open (seen on a vivo I2219).

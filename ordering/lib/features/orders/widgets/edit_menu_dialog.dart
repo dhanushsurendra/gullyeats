@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:ordering/core/widgets/skeleton.dart';
 import 'package:flutter/services.dart';
@@ -67,7 +66,7 @@ class _EditMenuDialogState extends State<EditMenuDialog> {
   String _imageUrl = "";
   String _oldImageUrl = "";
 
-  File? _selectedPhoto;
+  XFile? _selectedPhoto;
 
   bool _isUploadingPhoto = false;
   bool _isLoading = false;
@@ -112,7 +111,10 @@ class _EditMenuDialogState extends State<EditMenuDialog> {
   Future<void> _openCamera() async {
     setState(() => _isUploadingPhoto = true);
 
-    final status = await Permission.camera.request();
+    final status = kIsWeb
+        // Safari asks for the camera itself when it opens.
+        ? PermissionStatus.granted
+        : await Permission.camera.request();
 
     if (status.isDenied || status.isPermanentlyDenied) {
       if (mounted) {
@@ -135,19 +137,13 @@ class _EditMenuDialogState extends State<EditMenuDialog> {
     }
 
     try {
-      final picker = ImagePicker();
-
-      final XFile? photo = await picker.pickImage(
-        source: ImageSource.camera,
-        preferredCameraDevice: CameraDevice.rear,
-        imageQuality: 90,
-      );
+      final photo = await pickPhoto(ImageSource.camera);
 
       if (!mounted) return;
 
       if (photo != null) {
         setState(() {
-          _selectedPhoto = File(photo.path);
+          _selectedPhoto = photo;
         });
       }
     } finally {
@@ -161,18 +157,13 @@ class _EditMenuDialogState extends State<EditMenuDialog> {
     setState(() => _isUploadingPhoto = true);
 
     try {
-      final picker = ImagePicker();
-
-      final XFile? photo = await picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 90,
-      );
+      final photo = await pickPhoto(ImageSource.gallery);
 
       if (!mounted) return;
 
       if (photo != null) {
         setState(() {
-          _selectedPhoto = File(photo.path);
+          _selectedPhoto = photo;
         });
       }
     } finally {
@@ -588,7 +579,7 @@ class _EditMenuDialogState extends State<EditMenuDialog> {
           child: hasNewPhoto
               ? Stack(
                   children: [
-                    Image.file(
+                    pickedImage(
                       _selectedPhoto!,
                       // Decode at screen width, not the full 1600px upload.
                       cacheWidth: previewWidth(context),

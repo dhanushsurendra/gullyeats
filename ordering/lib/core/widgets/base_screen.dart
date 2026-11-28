@@ -67,7 +67,7 @@ class BaseScreen extends StatelessWidget {
             ? Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 500),
-                  child: LayoutBuilder(builder: _buildExpanded),
+                  child: _buildExpanded(),
                 ),
               )
             : SingleChildScrollView(
@@ -110,41 +110,49 @@ class BaseScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildExpanded(BuildContext context, BoxConstraints constraints) {
-    final top = [
-      if (showBackButton && onBack != null) ...[
-        AppBackButton(onPressed: onBack),
-        AppGaps.h16,
-      ],
-      _buildHeader(),
-      SizedBox(height: headerGap),
-    ];
-
-    // Short windows (keyboard open on small phones, split screen) would squeeze
-    // the child to nothing: scroll the header away and give the child a full
-    // viewport instead.
-    if (constraints.maxHeight < _minExpandedHeight) {
-      return SingleChildScrollView(
-        padding: AppPadding.screen,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ...top,
-            SizedBox(
-              height: constraints.maxHeight - AppPadding.screen.vertical,
-              child: child,
+  // The header, then the child filling the rest of the height. Short windows
+  // (keyboard open on small phones, split screen) would squeeze the child to
+  // nothing, so there the child gets the full height and the header scrolls
+  // away. Both cases are the same widgets with only the child's height
+  // changing, so the child is never rebuilt: text typed in it survives the
+  // keyboard opening and closing.
+  Widget _buildExpanded() {
+    const pad = AppPadding.screen;
+    return CustomScrollView(
+      // The child often scrolls itself; it, not this, takes the primary controller.
+      primary: false,
+      slivers: [
+        SliverPadding(
+          padding: pad.copyWith(bottom: 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (showBackButton && onBack != null) ...[
+                  AppBackButton(onPressed: onBack),
+                  AppGaps.h16,
+                ],
+                _buildHeader(),
+                SizedBox(height: headerGap),
+              ],
             ),
-          ],
+          ),
         ),
-      );
-    }
-
-    return Padding(
-      padding: AppPadding.screen,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [...top, Expanded(child: child)],
-      ),
+        SliverPadding(
+          padding: pad.copyWith(top: 0),
+          sliver: SliverLayoutBuilder(
+            builder: (context, c) {
+              final full = c.viewportMainAxisExtent;
+              final height = full < _minExpandedHeight
+                  ? full - pad.vertical
+                  : full - c.precedingScrollExtent - pad.bottom;
+              return SliverToBoxAdapter(
+                child: SizedBox(height: height < 0 ? 0 : height, child: child),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

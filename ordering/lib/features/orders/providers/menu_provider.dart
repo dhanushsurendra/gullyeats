@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:ordering/features/orders/models/food_name_model.dart';
 import 'package:ordering/features/orders/models/menu_item_model.dart';
@@ -64,7 +63,7 @@ class MenuProvider extends ChangeNotifier {
   Future<String> uploadPhoto(
     String? token,
     String cartId,
-    File imageFile,
+    XFile imageFile,
   ) async {
     try {
       final result = await _menuService.uploadMenuItemPhoto(
@@ -81,7 +80,7 @@ class MenuProvider extends ChangeNotifier {
   Future<({String fileUrl, String? oldImageUrl})> uploadEditMenuItemPhoto(
     String? token,
     String cartId,
-    File imageFile,
+    XFile imageFile,
     String menuItemId,
   ) async {
     try {

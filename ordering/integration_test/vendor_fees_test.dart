@@ -67,8 +67,8 @@ void main() {
     await idle(tester);
     await waitFor(tester, find.text(v['cartName'] as String));
     await tester.tap(find.text(v['cartName'] as String).first);
-    await waitFor(tester, find.text('Platform Fee Pending'), seconds: 40);
-    final pay = find.text('PAY ₹${due.round()} & UNLOCK NOW');
+    await waitFor(tester, find.text('Platform Fees to Settle'), seconds: 40);
+    final pay = find.text('SETTLE ₹${due.round()} NOW');
     expect(pay, findsOneWidget, reason: onScreen());
 
     // FLT-VEN-101: no backend when PAY is tapped: a message, no gateway, still locked.

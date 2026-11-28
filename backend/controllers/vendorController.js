@@ -6,6 +6,7 @@ const asyncHandler = require('../utils/asyncHandler')
 const { validatePhone, validateRole } = require('../utils/validators')
 const generatePin = require('../utils/generatePin')
 const push = require('../utils/push')
+const webPush = require('../utils/webPush')
 const DISABLED_MESSAGE = 'This account has been disabled. Please contact GullyEats support.'
 
 // The OTP comes back in the send-otp response, so it only works while a
@@ -271,3 +272,28 @@ exports.savePushId = asyncHandler(async (req, res) => {
   await push.savePushId(req.user._id, id)
   res.json({ success: true })
 })
+
+// POST /api/vendors/web-push: the vendor web app's browser push subscription
+// (iPhone vendors, from the home-screen app), so new orders reach it closed.
+exports.saveWebPush = asyncHandler(async (req, res) => {
+  const subscription = webPush.cleanSubscription(req.body?.subscription)
+  if (!subscription) {
+    res.status(400)
+    throw new Error('A push subscription is required')
+  }
+  await push.saveWebPush(req.user._id, subscription)
+  res.json({ success: true })
+})
+
+// GET /api/vendors/app-version (no login): the oldest vendor-app build still
+// allowed (its versionCode, the number after "+" in pubspec.yaml) and where
+// to get a newer one. Older builds show "Please update" and stop there.
+// shortcut: set on the host's environment (restart to change); move to the admin Setting if it changes often.
+exports.appVersion = (req, res) =>
+  res.json({
+    success: true,
+    data: {
+      minBuild: Math.max(0, parseInt(process.env.VENDOR_APP_MIN_BUILD, 10) || 0),
+      storeUrl: process.env.VENDOR_APP_STORE_URL || 'https://play.google.com/store/apps/details?id=com.gullyeats.vendor',
+    },
+  })

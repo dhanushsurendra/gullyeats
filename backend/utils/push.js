@@ -1,5 +1,6 @@
 const path = require('path')
 const User = require('../models/User')
+const webPush = require('./webPush')
 
 // FIREBASE_SERVICE_ACCOUNT is the service account key: either the JSON itself
 // (for hosts that only take env vars) or a path to the downloaded file.
@@ -30,11 +31,12 @@ async function sendToUsers(userFilter, { notification, channelId, data }) {
   let sent = 0
   try {
     const fcm = getMessaging()
-    if (!fcm) return { phones, sent }
-    const users = await User.find(userFilter).select('+pushIds').lean()
-    const ids = users.flatMap((u) => u.pushIds || [])
-    phones = ids.length
+    const web = !!webPush.publicKey()
+    if (!fcm && !web) return { phones, sent }
+    const users = await User.find(userFilter).select('+pushIds +webPushSubs').lean()
 
+    const ids = fcm ? users.flatMap((u) => u.pushIds || []) : []
+    phones = ids.length
     // Firebase takes at most 500 phones per multicast.
     for (let i = 0; i < ids.length; i += 500) {
       const batch = ids.slice(i, i + 500)
@@ -49,10 +51,41 @@ async function sendToUsers(userFilter, { notification, channelId, data }) {
       const dead = batch.filter((_, j) => DEAD.includes(result.responses[j].error?.code))
       if (dead.length) await User.updateMany({ pushIds: { $in: dead } }, { $pull: { pushIds: { $in: dead } } })
     }
+
+    if (web) {
+      const subs = users.flatMap((u) => u.webPushSubs || [])
+      phones += subs.length
+      sent += await sendWeb(subs, notification, data)
+    }
   } catch (e) {
     console.error('Push failed:', e.message)
   }
   return { phones, sent }
+}
+
+/**
+ * Web Push to the vendor web app (web/push-sw.js), with the customer pushes'
+ * VAPID keys. A fee reminder's tap opens that cart's payment screen
+ * (?fee=<cartId>); any other tap just opens the app. Resolves to how many
+ * were accepted; subscriptions the browser dropped (404/410) are removed.
+ */
+async function sendWeb(subs, notification, data) {
+  const url = data?.type === 'fee' ? `./?fee=${data.cartId}` : './'
+  const payload = JSON.stringify({ ...notification, url })
+  const results = await Promise.all(
+    subs.map(async (sub) => {
+      try {
+        await webPush._webpush.sendNotification(sub, payload, { TTL: 60 * 60, urgency: 'high' })
+        return 1
+      } catch (e) {
+        if (e.statusCode === 404 || e.statusCode === 410) {
+          await User.updateMany({ 'webPushSubs.endpoint': sub.endpoint }, { $pull: { webPushSubs: { endpoint: sub.endpoint } } })
+        } else console.error('Web push failed:', e.statusCode || e.message)
+        return 0
+      }
+    }),
+  )
+  return results.reduce((a, b) => a + b, 0)
 }
 
 // shortcut: pushes are English only (the server doesn't know each phone's language); send per-language text if vendors ask.
@@ -89,4 +122,10 @@ async function savePushId(userId, id) {
   await User.updateOne({ _id: userId }, { $push: { pushIds: { $each: [id], $slice: -10 } } })
 }
 
-module.exports = { notifyNewOrder, sendToUsers, savePushId, _setMessaging: (m) => (messaging = m) }
+/** Saves a browser's push subscription for [userId]; a browser belongs to one login at a time. */
+async function saveWebPush(userId, sub) {
+  await User.updateMany({ 'webPushSubs.endpoint': sub.endpoint }, { $pull: { webPushSubs: { endpoint: sub.endpoint } } })
+  await User.updateOne({ _id: userId }, { $push: { webPushSubs: { $each: [sub], $slice: -10 } } })
+}
+
+module.exports = { notifyNewOrder, sendToUsers, savePushId, saveWebPush, _setMessaging: (m) => (messaging = m) }

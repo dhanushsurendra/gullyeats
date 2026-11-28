@@ -1,5 +1,7 @@
 import 'package:ordering/core/widgets/app_logo.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:ordering/core/utils/web_checkout.dart';
 import 'package:ordering/core/utils/order_alerts.dart';
 import 'package:ordering/core/routes/app_routes.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
@@ -51,7 +53,8 @@ class PaymentLockScreen extends StatefulWidget {
 }
 
 class _PaymentLockScreenState extends State<PaymentLockScreen> {
-  late final Razorpay _razorpay;
+  // Android only: its constructor calls the native SDK (web uses Checkout.js).
+  final Razorpay? _razorpay = kIsWeb ? null : Razorpay();
 
   bool _isOpeningCheckout = false;
   bool _isVerifying = false;
@@ -60,18 +63,15 @@ class _PaymentLockScreenState extends State<PaymentLockScreen> {
   void initState() {
     super.initState();
 
-    _razorpay = Razorpay();
-
-    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
-
-    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
-
-    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
+    _razorpay
+      ?..on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess)
+      ..on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError)
+      ..on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
   }
 
   @override
   void dispose() {
-    _razorpay.clear();
+    _razorpay?.clear();
     super.dispose();
   }
 
@@ -141,7 +141,16 @@ class _PaymentLockScreenState extends State<PaymentLockScreen> {
         'theme': {'color': '#FE5200'},
       };
 
-      _razorpay.open(options);
+      final razorpay = _razorpay;
+      if (razorpay == null) {
+        openWebCheckout(
+          options,
+          onSuccess: (r) => _handlePaymentSuccess(PaymentSuccessResponse.fromMap(r)),
+          onDismiss: () => _handlePaymentError(PaymentFailureResponse(0, 'dismissed', null)),
+        );
+      } else {
+        razorpay.open(options);
+      }
     } catch (e) {
       if (!mounted) return;
 

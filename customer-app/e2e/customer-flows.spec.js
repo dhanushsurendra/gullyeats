@@ -18,14 +18,19 @@ test('RCT-031 the QR link shows the splash, then the cart welcome page', async (
   await expect(page.getByText('Open now')).toBeVisible()
 })
 
-test('RCT-032 "/" returns to the last scanned cart; with none, a scan prompt with no dead ends', async ({ page }) => {
+test('RCT-032 "/" is the home page and offers the last scanned cart; an unknown page has no dead ends', async ({ page }) => {
+  // "/" is the customer home page (pages/Home.jsx, d19b71f): search and nearby carts.
   await page.goto('/')
+  await expect(page.getByRole('heading', { name: /Street food,\s*right around you\./ })).toBeVisible()
+  await expect(page.getByText('Continue at')).toHaveCount(0)
+  await page.goto('/no/such/page')
   await expect(page.getByText('Scan a cart to start')).toBeVisible()
   await expect(page.getByRole('button', { name: /Back to/ })).toHaveCount(0)
 
   await page.goto(`/c/${v.cartId}/welcome`)
   await expect(page.getByRole('heading', { name: v.cartName })).toBeVisible()
   await page.goto('/')
+  await page.getByRole('button', { name: new RegExp(`Continue at\\s*${v.cartName}`) }).click()
   await expect(page).toHaveURL(new RegExp(`/c/${v.cartId}/menu$`))
   await page.goto('/no/such/page')
   await page.getByRole('button', { name: `Back to ${v.cartName}` }).click()

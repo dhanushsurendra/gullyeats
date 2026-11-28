@@ -688,7 +688,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get paymentReceivedUnlocked =>
-      'பணம் பெறப்பட்டது. உங்கள் கார்ட் திறக்கப்பட்டது.';
+      'கட்டணம் செலுத்தப்பட்டது. நீங்கள் மீண்டும் ஆர்டர்களைப் பெறலாம்.';
 
   @override
   String get unableToOpenGateway =>
@@ -704,7 +704,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get paymentVerifiedUnlocked =>
-      'பணம் சரிபார்க்கப்பட்டது. உங்கள் கார்ட் திறக்கப்பட்டது.';
+      'பணம் சரிபார்க்கப்பட்டது. கட்டணம் செலுத்தப்பட்டது, நீங்கள் மீண்டும் ஆர்டர்களைப் பெறலாம்.';
 
   @override
   String get paymentVerificationPending =>
@@ -733,7 +733,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String payAndUnlockNow(String amount) {
-    return '₹$amount செலுத்தி இப்போதே திறக்கவும்';
+    return 'இப்போதே ₹$amount செலுத்தவும்';
   }
 
   @override
@@ -749,11 +749,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get partiallyPaidCaps => 'பகுதியளவு செலுத்தப்பட்டது';
 
   @override
-  String get platformFeePending => 'பிளாட்ஃபார்ம் கட்டணம் நிலுவையில்';
+  String get platformFeePending =>
+      'பிளாட்ஃபார்ம் கட்டணம் செலுத்த வேண்டியுள்ளது';
 
   @override
   String get storeLockedPayRazorpay =>
-      'உங்கள் கடை பூட்டப்பட்டுள்ளது. திறக்க Razorpay மூலம் பாதுகாப்பாகச் செலுத்தவும்.';
+      'புதிய ஆர்டர்கள் நிறுத்தப்பட்டுள்ளன. முந்தைய ஆர்டர்களில் வாடிக்கையாளர்கள் கொடுத்த பிளாட்ஃபார்ம் கட்டணத்தைச் செலுத்தி, மீண்டும் ஆர்டர்களைப் பெறுங்கள்.';
 
   @override
   String get securePaymentsRazorpay =>
@@ -815,14 +816,14 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get cartLockedFeePending =>
-      'பிளாட்ஃபார்ம் கட்டணம் நிலுவையில் இருப்பதால் உங்கள் கார்ட் தற்போது பூட்டப்பட்டுள்ளது.';
+      'முந்தைய ஆர்டர்களின் பிளாட்ஃபார்ம் கட்டணம் செலுத்தப்படும் வரை புதிய ஆர்டர்கள் நிறுத்தப்பட்டுள்ளன.';
 
   @override
   String get amountDue => 'செலுத்த வேண்டிய தொகை';
 
   @override
   String payAndUnlock(String amount) {
-    return '₹$amount செலுத்தி திறக்கவும்';
+    return '₹$amount செலுத்தவும்';
   }
 
   @override
@@ -1115,12 +1116,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String feeLocksAt(String time) {
-    return 'ஆர்டர்கள் தொடர்ந்து பெற $timeக்கு முன் செலுத்துங்கள்';
+    return 'ஆர்டர்களைத் தொடர்ந்து பெற $timeக்குள் செலுத்துங்கள்';
   }
 
   @override
   String feeDueBanner(String time, String amount) {
-    return 'உங்கள் கார்ட் $time-க்கு பூட்டப்படும். ஆர்டர்களைத் தொடர்ந்து பெற இப்போதே ₹$amount செலுத்தவும்.';
+    return 'ஆர்டர்களைத் தொடர்ந்து பெற, வாடிக்கையாளர்களின் ₹$amount பிளாட்ஃபார்ம் கட்டணத்தை $timeக்குள் செலுத்துங்கள்.';
   }
 
   @override
@@ -1128,11 +1129,21 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get payEarlySubtitle =>
-      'பூட்டும் நேரத்திற்குப் பிறகும் ஆர்டர்களைப் பெற இப்போதே செலுத்தவும்.';
+      'புதிய ஆர்டர்களைத் தொடர்ந்து பெற, முந்தைய ஆர்டர்களில் வாடிக்கையாளர்கள் கொடுத்த பிளாட்ஃபார்ம் கட்டணத்தைச் செலுத்துங்கள்.';
 
   @override
   String get askOwnerToPay =>
-      'கார்ட்டைத் திறக்க பிளாட்ஃபார்ம் கட்டணத்தைச் செலுத்துமாறு கார்ட் உரிமையாளரிடம் கேளுங்கள்.';
+      'கார்ட் மீண்டும் ஆர்டர்களைப் பெற, பிளாட்ஃபார்ம் கட்டணத்தைச் செலுத்துமாறு கார்ட் உரிமையாளரிடம் கேளுங்கள்.';
+
+  @override
+  String get updateRequiredTitle => 'GullyEats-ஐ அப்டேட் செய்யுங்கள்';
+
+  @override
+  String get updateRequiredBody =>
+      'இந்த ஆப் பதிப்பு இனி வேலை செய்யாது. ஆர்டர்களைத் தொடர்ந்து பெற இதை அப்டேட் செய்யுங்கள்.';
+
+  @override
+  String get updateNowCaps => 'இப்போதே அப்டேட் செய்யுங்கள்';
 
   @override
   String get sessionExpired =>
@@ -1566,4 +1577,15 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get voiceWaveOff => 'ஃபோன் மேல் கையசைத்து பேசு: ஆஃப்';
+
+  @override
+  String get webPushBanner =>
+      'GullyEats மூடியிருந்தாலும் போன் லாக் ஆகியிருந்தாலும் புதிய ஆர்டர்களின் அறிவிப்பைப் பெறுங்கள்.';
+
+  @override
+  String get webPushTurnOnCaps => 'அலர்ட்டை இயக்கு';
+
+  @override
+  String get webPushAddToHome =>
+      'GullyEats மூடியிருக்கும்போதும் புதிய ஆர்டர்களைக் கேட்க, இதை ஹோம் ஸ்கிரீனில் சேர்க்கவும்: Share-ஐத் தட்டி, “Add to Home Screen”-ஐத் தேர்ந்தெடுத்து, அங்கிருந்து திறக்கவும்.';
 }

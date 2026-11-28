@@ -9,6 +9,8 @@ const {
   changePin,
   resetPin,
   savePushId,
+  saveWebPush,
+  appVersion,
 } = require('../controllers/vendorController')
 
 // PINs are 4 digits and OTPs 6, so guesses are limited per account (not per
@@ -52,5 +54,7 @@ router.post(
 router.post('/reset-pin', auth, resetPin)
 
 router.post('/push-id', auth, savePushId)
+router.post('/web-push', auth, saveWebPush)
+router.get('/app-version', appVersion)
 
 module.exports = router

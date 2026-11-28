@@ -179,6 +179,12 @@ class OrderProvider with ChangeNotifier {
   // SOCKET
   // ---------------------------------------------------------------------------
 
+  /// Safari freezes a hidden tab, so on the web the socket can be dead on
+  /// return without noticing for ~45s. Reconnecting reloads missed orders.
+  void reconnect() => _socket
+    ?..disconnect()
+    ..connect();
+
   /// Joins the cart's live-order room. The server only lets someone who
   /// manages the cart in, so the login token goes with the connection.
   void initSocket(String cartId, String token) {

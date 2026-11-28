@@ -1,6 +1,6 @@
 // ADM-xxx: the admin dashboard in a browser, signed in as the QA admin.
 import { test, expect } from '@playwright/test'
-import { adminLogin, backdate, call, confess, customerOrder, onboardVendor, paidOrder, secrets, state } from './helpers.js'
+import { adminLogin, backdate, call, confess, customerOrder, onboardVendor, paidOrder, secrets, state, adminSearch } from './helpers.js'
 import { ADMIN } from './urls.js'
 
 test.use({ baseURL: ADMIN, viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false })
@@ -86,7 +86,7 @@ test('ADM-016 suspend and resume a cart from Restaurants', async ({ page }) => {
   test.setTimeout(120_000)
   await signIn(page)
   await page.goto('/restaurants')
-  await page.getByPlaceholder('Filter tables…').fill(v.cartName)
+  await adminSearch(page).fill(v.cartName)
   await page.getByText(v.cartName).first().click()
   const cartState = async () => (await call('GET', `/carts/get-cart/${v.cartId}`)).body.data
 
@@ -178,7 +178,7 @@ const adminToken = async () => (admin ||= await adminLogin())
 const overview = async () => (await call('GET', '/admin/overview', { token: await adminToken() })).body.data.kpis
 const actionsLog = async (action) =>
   (await call('GET', `/admin/actions?limit=50${action ? `&action=${action}` : ''}`, { token: await adminToken() })).body.data.items
-const search = (page, text) => page.getByPlaceholder('Filter tables…').fill(text)
+const search = (page, text) => adminSearch(page).fill(text)
 const ownerRow = (page) => page.getByRole('row').filter({ has: page.getByRole('button', { name: 'View' }) })
 
 test('ADM-010 dashboard numbers match the API, and a paid order moves them by its amount', async ({ page }) => {
@@ -191,13 +191,15 @@ test('ADM-010 dashboard numbers match the API, and a paid order moves them by it
   // GMV = the sum of totalPrice over PAID + SERVED orders.
   expect(after.orderGmvRange).toBe(before.orderGmvRange + o.body.data.totalPrice)
   expect(after.platformFeeRange).toBe(before.platformFeeRange + o.body.data.platformFee)
+  // The dashboard's fee KPIs (dea6eb0) move by the order's fee.
+  expect(after.feesEarnedToday.value).toBe(before.feesEarnedToday.value + o.body.data.platformFee)
 
   await signIn(page)
   // The KPI card holding both the label and the API's value.
   const card = (label, value) =>
-    page.locator('div').filter({ has: page.getByText(label, { exact: true }) }).filter({ hasText: value.toLocaleString('en-IN') })
-  await expect(card('Total Orders', after.totalOrders).first()).toBeVisible()
-  await expect(card('Orders Today', after.ordersToday.value).first()).toBeVisible()
+    page.locator('div').filter({ has: page.getByText(label, { exact: true }) }).filter({ hasText: value })
+  const fees = (await overview()).feesEarnedToday.value
+  await expect(card('Fees earned today', `₹${Math.round(fees).toLocaleString('en-IN')}`).first()).toBeVisible()
 })
 
 test('ADM-012 Owners: the list loads and search finds a vendor by ID and phone', async ({ page }) => {
@@ -220,6 +222,7 @@ test('ADM-013 disable a vendor, then enable; both are logged', async ({ page }) 
   await page.goto('/owners')
   await search(page, nv.vendorId)
   const row = ownerRow(page)
+  await expect(row).toHaveCount(1) // the server search has filtered the list
   await row.getByRole('button', { name: 'Disable' }).click()
   await page.getByRole('dialog').getByRole('textbox').fill('QA test')
   await page.getByRole('dialog').getByRole('button', { name: 'Disable', exact: true }).click()
@@ -316,7 +319,11 @@ test('ADM-018 the map gets each cart as [lat, lng] and draws pins', async ({ pag
 
 test('ADM-019 Orders: status filter and cursor paging without duplicates', async ({ page }) => {
   test.setTimeout(120_000)
+  // A fresh dev DB may have no served orders yet.
+  const served = await paidOrder(v)
+  await call('PUT', `/orders/serve-order/${served.body.data._id}`, { token: v.token })
   const ids = new Set()
+  let pages = 0
   let cursor = ''
   for (let i = 0; i < 3; i++) {
     const q = `/admin/orders?status=SERVED&limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`
@@ -326,6 +333,7 @@ test('ADM-019 Orders: status filter and cursor paging without duplicates', async
       expect(ids.has(o.id), `duplicate ${o.id}`).toBe(false)
       ids.add(o.id)
     }
+    pages++
     if (!r.pagination.hasMore) break
     cursor = r.pagination.nextCursor
   }
@@ -333,14 +341,17 @@ test('ADM-019 Orders: status filter and cursor paging without duplicates', async
 
   await signIn(page)
   await page.goto('/orders')
-  const shown = page.getByText(/^Showing \d+ orders$/)
+  const shown = page.getByText(/^Newest first · showing \d+/)
   await page.getByRole('button', { name: 'Served', exact: true }).click()
   await expect(page.getByRole('row').nth(1)).toBeVisible({ timeout: 30_000 })
   const statusCol = () => page.getByRole('row').evaluateAll((rows) => rows.slice(1).map((r) => r.children[5]?.textContent))
   await expect.poll(async () => [...new Set(await statusCol())]).toEqual(['SERVED'])
-  const first = await shown.textContent()
-  await page.mouse.wheel(0, 50000)
-  await expect(shown).not.toHaveText(first, { timeout: 30_000 })
+  // Scrolling loads the next page only when there is one (the API paged above).
+  if (pages > 1) {
+    const first = await shown.textContent()
+    await page.mouse.wheel(0, 50000)
+    await expect(shown).not.toHaveText(first, { timeout: 30_000 })
+  }
   expect([...new Set(await statusCol())]).toEqual(['SERVED'])
   const keys = await page.getByRole('row').evaluateAll((rows) => rows.slice(1).map((r) => r.textContent))
   expect(new Set(keys).size).toBe(keys.length)

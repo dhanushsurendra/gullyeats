@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:ordering/app/home/widgets/bottom_nav_bar.dart';
@@ -8,6 +9,8 @@ import 'package:ordering/core/utils/format_price.dart';
 import 'package:ordering/core/routes/app_routes.dart';
 import 'package:ordering/core/utils/payment_lock.dart';
 import 'package:ordering/core/utils/push.dart';
+import 'package:ordering/core/utils/app_update.dart';
+import 'package:ordering/features/splash/presentation/update_required_screen.dart';
 import 'package:ordering/core/widgets/notice_banner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ordering/core/utils/session.dart';
@@ -71,6 +74,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _cartId = _carts.selectedCart?.id;
     WidgetsBinding.instance.addObserver(this);
     Push.feeTap.addListener(_checkLock);
+    Push.webPrompt.addListener(_rebuild);
     // The cart can become due while the app stays open all day, so the lock
     // is checked here too, not only on the welcome screen at start-up.
     AreaAlertsSeen.load();
@@ -108,6 +112,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _carts.removeListener(_onCartChanged);
     WidgetsBinding.instance.removeObserver(this);
     Push.feeTap.removeListener(_checkLock);
+    Push.webPrompt.removeListener(_rebuild);
     _alertTick.removeListener(_loadAlerts);
     _lockTimer?.cancel();
     super.dispose();
@@ -116,11 +121,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      if (kIsWeb) context.read<OrderProvider>().reconnect();
       _checkLock();
       _refreshCart();
       _loadAlerts();
       _loadWeather();
+      _checkUpdate();
     }
+  }
+
+  // Vendors leave the app open for days, so a required update is checked on
+  // every return too, not only at startup.
+  Future<void> _checkUpdate() async {
+    final storeUrl = await AppUpdate.requiredStoreUrl();
+    if (storeUrl == null || !mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => UpdateRequiredScreen(storeUrl: storeUrl)),
+      (_) => false,
+    );
   }
 
   void _loadWeather() {
@@ -180,6 +198,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  void _rebuild() {
+    if (mounted) setState(() {});
+  }
+
   void _onTabTap(int index) {
     setState(() => _currentIndex = index);
     if (index == 2) _refreshCart(); // Profile shows the cart's open state
@@ -205,7 +227,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _feeKey(status) != _feeHidden;
     final hidden = AreaAlertsHidden.ids.value;
     final shown = _alerts.value.where((a) => !hidden.contains(a.id)).toList();
-    final showBanner = showFeeBanner || shown.isNotEmpty;
+    final webPrompt = Push.webPrompt.value;
+    final showBanner = showFeeBanner || shown.isNotEmpty || webPrompt != null;
     // Staff see today's handover instead of the owner's sales.
     final screens = [
       context.watch<AuthProvider>().isStaff
@@ -240,6 +263,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         if (mounted) setState(() {});
                       },
                     ),
+                  if (webPrompt != null) _WebPushBanner(prompt: webPrompt),
                   if (showFeeBanner)
                     _FeeDueBanner(
                       status: status,
@@ -372,6 +396,36 @@ class _FeeDueBanner extends StatelessWidget {
             label: l10n.payNowCaps,
             color: AppColors.primary,
             onPressed: () => openFeePayment(context, status),
+          ),
+      ],
+    );
+  }
+}
+
+/// Web vendors only (iPhone): order alerts when the app is closed. In the
+/// home-screen app it turns them on (the tap is what lets iPhone ask); in a
+/// Safari tab, where pushes can't work, it says how to add the app.
+class _WebPushBanner extends StatelessWidget {
+  final WebPushPrompt prompt;
+
+  const _WebPushBanner({required this.prompt});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final turnOn = prompt == WebPushPrompt.turnOn;
+    return NoticeBanner(
+      icon: turnOn ? Icons.notifications_active_outlined : Icons.add_to_home_screen,
+      color: AppColors.primary,
+      text: turnOn ? l10n.webPushBanner : l10n.webPushAddToHome,
+      onDismiss: Push.hideWebPrompt,
+      dismissTooltip: l10n.areaAlertHide,
+      actions: [
+        if (turnOn)
+          NoticeAction(
+            label: l10n.webPushTurnOnCaps,
+            color: AppColors.primary,
+            onPressed: Push.turnOnWebPush,
           ),
       ],
     );

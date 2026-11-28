@@ -131,7 +131,7 @@ void main() {
     final saved = await _cart(v);
     expect(saved['cartName'], newName);
     expect(saved['parcelCharge'], 5);
-    await waitFor(tester, find.text('Cart Details')); // back on Profile
+    await waitFor(tester, find.text('Language Preferences')); // back on Profile
     await idle(tester, ms: 3000);
 
     // FLT-VEN-116/117/118: staff: checks, add (SMS opens), duplicate refused, remove.
@@ -141,14 +141,14 @@ void main() {
     await tapText(tester, 'SEND DETAILS');
     await waitFor(tester, find.text('Name is required'));
     expect(find.text('Phone number is required'), findsOneWidget);
-    await tester.enterText(form.at(0), 'A');
-    await tester.enterText(form.at(1), '12345');
+    await typeInto(tester, form.at(0), 'A');
+    await typeInto(tester, form.at(1), '12345');
     await tapText(tester, 'SEND DETAILS');
     await waitFor(tester, find.text('Enter a valid name'));
     expect(find.text('Enter a valid 10-digit number'), findsOneWidget);
     final staffPhone = '60000999${Random().nextInt(100).toString().padLeft(2, '0')}';
-    await tester.enterText(form.at(0), 'QA Helper');
-    await tester.enterText(form.at(1), staffPhone);
+    await typeInto(tester, form.at(0), 'QA Helper');
+    await typeInto(tester, form.at(1), staffPhone);
     await tapText(tester, 'SEND DETAILS');
     // The Messages app opens over the app; no frames while it is in front.
     await Future<void>.delayed(const Duration(seconds: 4));
@@ -157,8 +157,8 @@ void main() {
     await waitFor(tester, find.text('QA Helper'));
     expect((await _staff(v)).map((s) => s['phoneNumber']), [staffPhone]);
     await idle(tester, ms: 3000);
-    await tester.enterText(form.at(0), 'QA Twin');
-    await tester.enterText(form.at(1), staffPhone);
+    await typeInto(tester, form.at(0), 'QA Twin');
+    await typeInto(tester, form.at(1), staffPhone);
     await tapText(tester, 'SEND DETAILS');
     await waitFor(tester, find.text('User with this phone number already exists'));
     expect((await _staff(v)).length, 1);
@@ -189,10 +189,10 @@ void main() {
     await _back(tester);
 
     // FLT-VEN-113: dark theme switch flips the theme and is saved.
-    final wasDark = Theme.of(tester.element(find.text('Cart Details'))).brightness == Brightness.dark;
+    final wasDark = Theme.of(tester.element(find.text('Language Preferences'))).brightness == Brightness.dark;
     await tapText(tester, 'Dark theme');
     await idle(tester);
-    expect(Theme.of(tester.element(find.text('Cart Details'))).brightness == Brightness.dark, !wasDark);
+    expect(Theme.of(tester.element(find.text('Language Preferences'))).brightness == Brightness.dark, !wasDark);
     expect((await SharedPreferences.getInstance()).getBool('darkTheme'), !wasDark);
     await tapText(tester, 'Dark theme');
     await idle(tester);
@@ -228,7 +228,7 @@ void main() {
     await tester.enterText(pins.at(0), pin);
     await tapText(tester, 'UPDATE PIN');
     await waitFor(tester, find.text('PIN updated successfully'));
-    await waitFor(tester, find.text('Cart Details')); // back on Profile
+    await waitFor(tester, find.text('Language Preferences')); // back on Profile
     await noSnackBar(tester);
 
     // FLT-VEN-115: log out clears the session.

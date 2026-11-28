@@ -42,13 +42,13 @@ async function sendFeeReminders(now = new Date()) {
     let notification
     if (kind === 'due' && !status.isLocked && status.canPay && fee > 0) {
       notification = {
-        title: `Platform fee due: ₹${fee} · ${cart.cartName}`,
-        body: `Pay before ${istTime(status.dueAt)} to keep taking orders.`,
+        title: `Platform fees to settle: ₹${fee} · ${cart.cartName}`,
+        body: `Settle the fees your customers paid by ${istTime(status.dueAt)} to keep taking orders.`,
       }
     } else if (kind === 'locked' && status.isLocked && fee > 0) {
       notification = {
-        title: `Cart locked · ${cart.cartName}`,
-        body: `Pay the ₹${fee} platform fee to take orders again.`,
+        title: `New orders paused · ${cart.cartName}`,
+        body: `Settle the ₹${fee} in platform fees your customers paid to take orders again.`,
       }
     }
     if (!notification) continue

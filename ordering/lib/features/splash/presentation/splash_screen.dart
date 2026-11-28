@@ -5,6 +5,8 @@ import 'package:ordering/core/theme/app_gaps.dart';
 import 'package:ordering/core/theme/app_padding.dart';
 import 'package:ordering/core/theme/app_text_styles.dart';
 import 'package:ordering/core/routes/app_routes.dart';
+import 'package:ordering/core/utils/app_update.dart';
+import 'package:ordering/features/splash/presentation/update_required_screen.dart';
 import 'package:ordering/features/auth/providers/auth_provider.dart';
 import 'package:ordering/features/cart/presentation/switch_cart_screen.dart';
 import 'package:provider/provider.dart';
@@ -25,9 +27,22 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _initialize() async {
+    // Checked during the splash, so it adds no wait.
+    final updateUrl = AppUpdate.requiredStoreUrl();
     await Future.delayed(const Duration(seconds: 2));
 
     if (!mounted) return;
+
+    final storeUrl = await updateUrl;
+    if (!mounted) return;
+    if (storeUrl != null) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => UpdateRequiredScreen(storeUrl: storeUrl)),
+      );
+      return;
+    }
+    AppUpdate.offerPlayUpdate();
 
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
