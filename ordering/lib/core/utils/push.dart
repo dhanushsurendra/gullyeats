@@ -28,6 +28,7 @@ class Push {
   /// and sends this phone's installation ID to the server for the logged-in
   /// user (again whenever Firebase issues a new one). Safe on every start.
   static Future<void> register(String authToken) async {
+    if (kIsWeb) return; // shortcut: no push on the web trial; Web Push (iOS 16.4+, home screen only) if it goes ahead
     try {
       if (Firebase.apps.isEmpty) await Firebase.initializeApp();
       final messaging = FirebaseMessaging.instance;

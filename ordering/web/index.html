@@ -18,18 +18,18 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="Live orders for GullyEats carts">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="ordering">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="GullyEats">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>ordering</title>
+  <title>GullyEats Partner</title>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -41,6 +41,23 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <!-- Platform-fee payment (razorpay_flutter is Android-only). -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    // Keep the screen on while the app is open, so new orders still ring
+    // (iPhone Safari 16.4+, HTTPS only). Re-taken after every app switch.
+    let wakeLock = null;
+    async function keepAwake() {
+      if (wakeLock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      } catch (_) {}
+    }
+    document.addEventListener('visibilitychange', keepAwake);
+    document.addEventListener('touchend', keepAwake);
+    keepAwake();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

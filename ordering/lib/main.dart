@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ordering/core/routes/routes.dart';
 import 'package:ordering/core/theme/app_theme.dart';
 import 'package:ordering/core/theme/theme_provider.dart';
+import 'package:ordering/core/utils/order_alerts.dart';
 import 'package:ordering/core/utils/session.dart';
 import 'package:ordering/features/auth/providers/auth_provider.dart';
 import 'package:ordering/features/cart/providers/staff_provider.dart';
@@ -19,6 +21,7 @@ import 'package:provider/provider.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  if (kIsWeb) OrderAlerts.prepareWebAudio();
   final language = LanguageProvider();
   await language.load();
   final theme = ThemeProvider();
@@ -57,6 +60,13 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.current,
       routes: Routes.getRoutes(),
       home: const SplashScreen(),
+      // Web: the first tap unlocks the new-order sound (see OrderAlerts).
+      builder: kIsWeb
+          ? (context, child) => Listener(
+              onPointerUp: (_) => OrderAlerts.unlockWebAudio(),
+              child: child,
+            )
+          : null,
     );
   }
 }

@@ -15,6 +15,7 @@ class AppUpdate {
   /// Where to get a newer app when this build is too old, else null. A failed
   /// check (offline, server down) is null too: never lock a vendor out over it.
   static Future<String?> requiredStoreUrl() async {
+    if (kIsWeb) return null; // the web build is always the latest deploy
     try {
       final res = await http
           .get(Uri.parse('${ApiConstants.vendors}/app-version'))
