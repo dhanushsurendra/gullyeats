@@ -1311,7 +1311,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentReceivedUnlocked.
   ///
   /// In en, this message translates to:
-  /// **'Payment received. Your cart is unlocked.'**
+  /// **'Fees settled. You can take orders again.'**
   String get paymentReceivedUnlocked;
 
   /// No description provided for @unableToOpenGateway.
@@ -1335,7 +1335,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentVerifiedUnlocked.
   ///
   /// In en, this message translates to:
-  /// **'Payment verified successfully. Your cart is unlocked.'**
+  /// **'Payment verified. Fees settled, you can take orders again.'**
   String get paymentVerifiedUnlocked;
 
   /// No description provided for @paymentVerificationPending.
@@ -1383,7 +1383,7 @@ abstract class AppLocalizations {
   /// No description provided for @payAndUnlockNow.
   ///
   /// In en, this message translates to:
-  /// **'PAY ₹{amount} & UNLOCK NOW'**
+  /// **'SETTLE ₹{amount} NOW'**
   String payAndUnlockNow(String amount);
 
   /// No description provided for @todaySummaryCaps.
@@ -1413,13 +1413,13 @@ abstract class AppLocalizations {
   /// No description provided for @platformFeePending.
   ///
   /// In en, this message translates to:
-  /// **'Platform Fee Pending'**
+  /// **'Platform Fees to Settle'**
   String get platformFeePending;
 
   /// No description provided for @storeLockedPayRazorpay.
   ///
   /// In en, this message translates to:
-  /// **'Your store is locked. Pay securely using Razorpay to unlock it.'**
+  /// **'New orders are paused. Settle the platform fees your customers paid on past orders to take orders again.'**
   String get storeLockedPayRazorpay;
 
   /// No description provided for @securePaymentsRazorpay.
@@ -1521,7 +1521,7 @@ abstract class AppLocalizations {
   /// No description provided for @cartLockedFeePending.
   ///
   /// In en, this message translates to:
-  /// **'Your cart is currently locked because the platform payment is pending.'**
+  /// **'New orders are paused until the platform fees from past orders are settled.'**
   String get cartLockedFeePending;
 
   /// No description provided for @amountDue.
@@ -1533,7 +1533,7 @@ abstract class AppLocalizations {
   /// No description provided for @payAndUnlock.
   ///
   /// In en, this message translates to:
-  /// **'PAY ₹{amount} & UNLOCK'**
+  /// **'SETTLE ₹{amount}'**
   String payAndUnlock(String amount);
 
   /// No description provided for @paymentSubmitted.
@@ -2073,13 +2073,13 @@ abstract class AppLocalizations {
   /// No description provided for @feeLocksAt.
   ///
   /// In en, this message translates to:
-  /// **'Pay before {time} to keep taking orders'**
+  /// **'Settle by {time} to keep taking orders'**
   String feeLocksAt(String time);
 
   /// No description provided for @feeDueBanner.
   ///
   /// In en, this message translates to:
-  /// **'Your cart locks at {time}. Pay ₹{amount} now to keep taking orders.'**
+  /// **'Settle ₹{amount} of your customers\' platform fees by {time} to keep taking orders.'**
   String feeDueBanner(String time, String amount);
 
   /// No description provided for @payNowCaps.
@@ -2091,14 +2091,32 @@ abstract class AppLocalizations {
   /// No description provided for @payEarlySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Pay now to keep taking orders after the lock time.'**
+  /// **'Settle the platform fees your customers paid on past orders to keep taking new orders.'**
   String get payEarlySubtitle;
 
   /// No description provided for @askOwnerToPay.
   ///
   /// In en, this message translates to:
-  /// **'Ask the cart owner to pay the platform fee to unlock the cart.'**
+  /// **'Ask the cart owner to settle the platform fees so the cart can take orders again.'**
   String get askOwnerToPay;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update GullyEats'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app no longer works. Update it to keep taking orders.'**
+  String get updateRequiredBody;
+
+  /// No description provided for @updateNowCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'UPDATE NOW'**
+  String get updateNowCaps;
 
   /// No description provided for @sessionExpired.
   ///

@@ -315,11 +315,11 @@
   },
   "cartNotFound": "Unable to find the selected cart.",
   "unableToStartPayment": "Unable to start payment. Please try again.",
-  "paymentReceivedUnlocked": "Payment received. Your cart is unlocked.",
+  "paymentReceivedUnlocked": "Fees settled. You can take orders again.",
   "unableToOpenGateway": "Unable to open payment gateway.",
   "paymentRecordNotFound": "Payment received, but the payment record could not be found.",
   "paymentResponseIncomplete": "Payment response was incomplete. Please check payment status.",
-  "paymentVerifiedUnlocked": "Payment verified successfully. Your cart is unlocked.",
+  "paymentVerifiedUnlocked": "Payment verified. Fees settled, you can take orders again.",
   "paymentVerificationPending": "Payment was received but verification is still pending.",
   "duplicatePaymentRefunded": "This bill was already paid, so your online payment will be refunded in 5–7 working days.",
   "paymentFailedRetry": "Payment failed. You can retry using the same payment.",
@@ -327,7 +327,7 @@
   "trackEarningsAndFees": "Track earnings & platform fees",
   "openingGatewayCaps": "OPENING PAYMENT GATEWAY...",
   "paymentPendingCaps": "PAYMENT PENDING",
-  "payAndUnlockNow": "PAY ₹{amount} & UNLOCK NOW",
+  "payAndUnlockNow": "SETTLE ₹{amount} NOW",
   "@payAndUnlockNow": {
     "placeholders": {
       "amount": {
@@ -339,8 +339,8 @@
   "ordersCompleted": "Orders Completed",
   "paymentStatus": "Payment Status",
   "partiallyPaidCaps": "PARTIALLY PAID",
-  "platformFeePending": "Platform Fee Pending",
-  "storeLockedPayRazorpay": "Your store is locked. Pay securely using Razorpay to unlock it.",
+  "platformFeePending": "Platform Fees to Settle",
+  "storeLockedPayRazorpay": "New orders are paused. Settle the platform fees your customers paid on past orders to take orders again.",
   "securePaymentsRazorpay": "Secure payments · Powered by Razorpay",
   "transactionHistory": "Transaction History",
   "tryAgain": "Try Again",
@@ -364,9 +364,9 @@
   "paymentRejected": "Payment Rejected",
   "paymentExpired": "Payment Expired",
   "transactionReference": "Transaction reference",
-  "cartLockedFeePending": "Your cart is currently locked because the platform payment is pending.",
+  "cartLockedFeePending": "New orders are paused until the platform fees from past orders are settled.",
   "amountDue": "Amount Due",
-  "payAndUnlock": "PAY ₹{amount} & UNLOCK",
+  "payAndUnlock": "SETTLE ₹{amount}",
   "@payAndUnlock": {
     "placeholders": {
       "amount": {
@@ -508,13 +508,13 @@
     }
   },
   "externalWallet": "External wallet",
-  "feeLocksAt": "Pay before {time} to keep taking orders",
+  "feeLocksAt": "Settle by {time} to keep taking orders",
   "@feeLocksAt": {
     "placeholders": {
       "time": {"type": "String"}
     }
   },
-  "feeDueBanner": "Your cart locks at {time}. Pay ₹{amount} now to keep taking orders.",
+  "feeDueBanner": "Settle ₹{amount} of your customers' platform fees by {time} to keep taking orders.",
   "@feeDueBanner": {
     "placeholders": {
       "time": {
@@ -526,8 +526,11 @@
     }
   },
   "payNowCaps": "PAY NOW",
-  "payEarlySubtitle": "Pay now to keep taking orders after the lock time.",
-  "askOwnerToPay": "Ask the cart owner to pay the platform fee to unlock the cart.",
+  "payEarlySubtitle": "Settle the platform fees your customers paid on past orders to keep taking new orders.",
+  "askOwnerToPay": "Ask the cart owner to settle the platform fees so the cart can take orders again.",
+  "updateRequiredTitle": "Update GullyEats",
+  "updateRequiredBody": "This version of the app no longer works. Update it to keep taking orders.",
+  "updateNowCaps": "UPDATE NOW",
   "sessionExpired": "Your login has expired. Please log in again.",
   "wrongIdOrPin": "Wrong Vendor ID or PIN. Please check and try again.",
   "checkInternet": "Check your internet connection",

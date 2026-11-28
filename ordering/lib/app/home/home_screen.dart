@@ -8,6 +8,8 @@ import 'package:ordering/core/utils/format_price.dart';
 import 'package:ordering/core/routes/app_routes.dart';
 import 'package:ordering/core/utils/payment_lock.dart';
 import 'package:ordering/core/utils/push.dart';
+import 'package:ordering/core/utils/app_update.dart';
+import 'package:ordering/features/splash/presentation/update_required_screen.dart';
 import 'package:ordering/core/widgets/notice_banner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ordering/core/utils/session.dart';
@@ -120,7 +122,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _refreshCart();
       _loadAlerts();
       _loadWeather();
+      _checkUpdate();
     }
+  }
+
+  // Vendors leave the app open for days, so a required update is checked on
+  // every return too, not only at startup.
+  Future<void> _checkUpdate() async {
+    final storeUrl = await AppUpdate.requiredStoreUrl();
+    if (storeUrl == null || !mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => UpdateRequiredScreen(storeUrl: storeUrl)),
+      (_) => false,
+    );
   }
 
   void _loadWeather() {

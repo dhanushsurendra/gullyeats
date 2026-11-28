@@ -34,8 +34,8 @@ test('after midnight, a payable fee is due before the 2am lock; paid carts get n
   assert.strictEqual(await sendFeeReminders(MIDNIGHT), 1)
   assert.deepStrictEqual(claims, ['2026-11-13:due', '2026-11-13:due'])
   assert.deepStrictEqual(sent[0].filter, { _id: 'u1' })
-  assert.strictEqual(sent[0].msg.notification.title, 'Platform fee due: ₹26 · Raju Chaats')
-  assert.match(sent[0].msg.notification.body, /^Pay before 2:00 am to keep taking orders\.$/i)
+  assert.strictEqual(sent[0].msg.notification.title, 'Platform fees to settle: ₹26 · Raju Chaats')
+  assert.match(sent[0].msg.notification.body, /^Settle the fees your customers paid by 2:00 am to keep taking orders\.$/i)
   assert.deepStrictEqual(sent[0].msg.data, { type: 'fee', cartId: 'c1' })
   assert.strictEqual(sent[0].msg.channelId, 'fees')
 })
@@ -43,8 +43,8 @@ test('after midnight, a payable fee is due before the 2am lock; paid carts get n
 test('in the morning a locked cart is reminded; a cart another server claimed is skipped', async () => {
   let r = setup({ c1: { isLocked: true, totalPending: 40 }, c2: { isLocked: true, totalPending: 40 } })
   assert.strictEqual(await r.sendFeeReminders(MORNING), 2)
-  assert.strictEqual(r.sent[0].msg.notification.title, 'Cart locked · Raju Chaats')
-  assert.strictEqual(r.sent[0].msg.notification.body, 'Pay the ₹40 platform fee to take orders again.')
+  assert.strictEqual(r.sent[0].msg.notification.title, 'New orders paused · Raju Chaats')
+  assert.strictEqual(r.sent[0].msg.notification.body, 'Settle the ₹40 in platform fees your customers paid to take orders again.')
   restoreAll()
 
   r = setup({ c1: { isLocked: true, totalPending: 40 } }, 0)

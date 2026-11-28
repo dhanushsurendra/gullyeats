@@ -31,6 +31,7 @@ import 'package:ordering/features/profile/presentation/profile_screen.dart';
 import 'package:ordering/features/profile/presentation/qr_screen.dart';
 import 'package:ordering/features/profile/presentation/staff_management_screen.dart';
 import 'package:ordering/features/splash/presentation/splash_screen.dart';
+import 'package:ordering/features/splash/presentation/update_required_screen.dart';
 import 'package:ordering/core/theme/app_colors.dart';
 import 'package:ordering/features/weather/mood.dart';
 import 'package:ordering/features/weather/weather_service.dart';
@@ -75,6 +76,10 @@ ScreenCase sheetCase(String name, Widget Function() sheet, {bool hasInputs = fal
 
 final screens = <ScreenCase>[
   ScreenCase('splash', () => const SplashScreen()),
+  ScreenCase(
+    'update_required',
+    () => const UpdateRequiredScreen(storeUrl: 'https://play.google.com/store/apps/details?id=com.gullyeats.vendor'),
+  ),
   ScreenCase('login', () => const LoginScreen(), hasInputs: true),
   ScreenCase('switch_cart', () => const SwitchCartScreen(isDraggable: false)),
   sheetCase('switch_cart_sheet', () => const SwitchCartScreen(isDraggable: true)),

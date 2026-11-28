@@ -680,7 +680,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentReceivedUnlocked =>
-      'Payment received. Your cart is unlocked.';
+      'Fees settled. You can take orders again.';
 
   @override
   String get unableToOpenGateway => 'Unable to open payment gateway.';
@@ -695,7 +695,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentVerifiedUnlocked =>
-      'Payment verified successfully. Your cart is unlocked.';
+      'Payment verified. Fees settled, you can take orders again.';
 
   @override
   String get paymentVerificationPending =>
@@ -723,7 +723,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String payAndUnlockNow(String amount) {
-    return 'PAY ₹$amount & UNLOCK NOW';
+    return 'SETTLE ₹$amount NOW';
   }
 
   @override
@@ -739,11 +739,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get partiallyPaidCaps => 'PARTIALLY PAID';
 
   @override
-  String get platformFeePending => 'Platform Fee Pending';
+  String get platformFeePending => 'Platform Fees to Settle';
 
   @override
   String get storeLockedPayRazorpay =>
-      'Your store is locked. Pay securely using Razorpay to unlock it.';
+      'New orders are paused. Settle the platform fees your customers paid on past orders to take orders again.';
 
   @override
   String get securePaymentsRazorpay => 'Secure payments · Powered by Razorpay';
@@ -803,14 +803,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cartLockedFeePending =>
-      'Your cart is currently locked because the platform payment is pending.';
+      'New orders are paused until the platform fees from past orders are settled.';
 
   @override
   String get amountDue => 'Amount Due';
 
   @override
   String payAndUnlock(String amount) {
-    return 'PAY ₹$amount & UNLOCK';
+    return 'SETTLE ₹$amount';
   }
 
   @override
@@ -1103,12 +1103,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String feeLocksAt(String time) {
-    return 'Pay before $time to keep taking orders';
+    return 'Settle by $time to keep taking orders';
   }
 
   @override
   String feeDueBanner(String time, String amount) {
-    return 'Your cart locks at $time. Pay ₹$amount now to keep taking orders.';
+    return 'Settle ₹$amount of your customers\' platform fees by $time to keep taking orders.';
   }
 
   @override
@@ -1116,11 +1116,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payEarlySubtitle =>
-      'Pay now to keep taking orders after the lock time.';
+      'Settle the platform fees your customers paid on past orders to keep taking new orders.';
 
   @override
   String get askOwnerToPay =>
-      'Ask the cart owner to pay the platform fee to unlock the cart.';
+      'Ask the cart owner to settle the platform fees so the cart can take orders again.';
+
+  @override
+  String get updateRequiredTitle => 'Update GullyEats';
+
+  @override
+  String get updateRequiredBody =>
+      'This version of the app no longer works. Update it to keep taking orders.';
+
+  @override
+  String get updateNowCaps => 'UPDATE NOW';
 
   @override
   String get sessionExpired => 'Your login has expired. Please log in again.';

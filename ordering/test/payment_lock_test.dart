@@ -95,7 +95,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }, () => _backend(() => _status(pending: 6, canPay: false)));
 
-    expect(find.textContaining('locks at'), findsNothing);
+    expect(find.textContaining('to keep taking orders'), findsNothing);
     await unmount(tester);
   });
 
@@ -107,7 +107,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }, () => _backend(() => _status(pending: 6, canPay: true)));
 
-    expect(find.textContaining('Pay ₹6 now'), findsOneWidget);
+    expect(find.textContaining('Settle ₹6 of'), findsOneWidget);
     expect(find.text('PAY NOW'), findsOneWidget);
     await unmount(tester);
   });
@@ -120,7 +120,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }, () => _backend(() => _status(pending: 6, canPay: true)));
 
-    expect(find.textContaining('Pay ₹6 now'), findsOneWidget);
+    expect(find.textContaining('Settle ₹6 of'), findsOneWidget);
     expect(find.text('PAY NOW'), findsNothing);
     await unmount(tester);
   });
@@ -154,6 +154,6 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('Ask the cart owner'), findsOneWidget);
-    expect(find.textContaining('UNLOCK NOW'), findsNothing);
+    expect(find.textContaining('SETTLE ₹'), findsNothing);
   });
 }

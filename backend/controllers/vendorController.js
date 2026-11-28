@@ -271,3 +271,16 @@ exports.savePushId = asyncHandler(async (req, res) => {
   await push.savePushId(req.user._id, id)
   res.json({ success: true })
 })
+
+// GET /api/vendors/app-version (no login): the oldest vendor-app build still
+// allowed (its versionCode, the number after "+" in pubspec.yaml) and where
+// to get a newer one. Older builds show "Please update" and stop there.
+// shortcut: set on the host's environment (restart to change); move to the admin Setting if it changes often.
+exports.appVersion = (req, res) =>
+  res.json({
+    success: true,
+    data: {
+      minBuild: Math.max(0, parseInt(process.env.VENDOR_APP_MIN_BUILD, 10) || 0),
+      storeUrl: process.env.VENDOR_APP_STORE_URL || 'https://play.google.com/store/apps/details?id=com.gullyeats.vendor',
+    },
+  })
