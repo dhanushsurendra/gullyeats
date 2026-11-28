@@ -29,6 +29,11 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
+  <!-- Safari colours the status bar from these: the app's dark background
+       (AppColors.background), switched with the theme by setPageColor. -->
+  <meta name="theme-color" content="#0C0C0E">
+  <style>html, body { background: #0C0C0E; }</style>
+
   <title>GullyEats Partner</title>
   <link rel="manifest" href="manifest.json">
 </head>
@@ -71,6 +76,12 @@
     document.addEventListener('visibilitychange', keepAwake);
     document.addEventListener('touchend', keepAwake);
     keepAwake();
+
+    // The page and status-bar colour, kept to the app's theme (Dart: setPageColor).
+    window.gullyPageColor = (color) => {
+      document.querySelector('meta[name="theme-color"]').content = color;
+      document.documentElement.style.background = document.body.style.background = color;
+    };
 
     // Order alerts when the app is closed (Web Push, push-sw.js). iPhone
     // allows it only in the home-screen app (iOS 16.4+), and asks only from

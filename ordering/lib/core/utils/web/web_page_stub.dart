@@ -1,0 +1,1 @@
+void setPageColor(bool dark) {}
