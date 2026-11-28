@@ -584,6 +584,11 @@ CASES["ADM"] = [
     c('Admin', 'GullyPlay insights', 'Business > GullyPlay counts a new player and every round, without showing who', "See engagement.spec.js", "Players +1, rounds +3; no order id in the response", pri='P2', auto=PW),  # ADM-061
     c('Admin', 'GullyPulse insights', 'Business > GullyPulse counts a new post and its poster', "See engagement.spec.js", "Posts +1, posters +1, today's point +1", pri='P2', auto=PW),  # ADM-062
     c('Admin', 'Insights range', 'the 7/30-day switch is kept in the address and changes the range; no sideways scroll on a phone', "See engagement.spec.js", "days=7 in the URL survives reload; 390px wide fits", pri='P3', auto=PW),  # ADM-063
+    c('Admin', 'Send message', 'pick one cart by search, see its reach, send it, and find it in the Action log', "See admin-new.spec.js", "1 cart · 1 phone reach; sent result shown; 'Sent message to vendors' row", pri='P1', auto=PW),  # ADM-064
+    c('Admin', 'Area alerts', 'a vendor alert shows with the sending cart, its reports and status; the reason chip hides it', "See admin-new.spec.js", "Row: Eviction drive, 2 reports, Showing now; hidden when filtered", pri='P2', auto=PW),  # ADM-065
+    c('Admin', 'Notifications', 'a new cart arrives live as a toast and on the bell; opening it marks it read on the server', "See admin-new.spec.js", "Toast + unread +1 + tab title; read after reload", pri='P1', auto=PW),  # ADM-066
+    c('Admin', 'Notifications', 'Mark all read clears the bell, the sidebar badge and the tab title, and stays cleared', "See admin-new.spec.js", "Bell 'Notifications', no badge, no (n) in the title, also after reload", pri='P2', auto=PW),  # ADM-067
+    c('Admin', 'To-do badges and health', 'sidebar badges match /admin/todo; Platform Health lists every check', "See admin-new.spec.js", "Collections/Moderation/Dishes counts equal the API; each health row shown", pri='P2', auto=PW),  # ADM-068
 ]
 
 # ---------------------------------------------------------------- API
