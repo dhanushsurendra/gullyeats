@@ -22,6 +22,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   if (kIsWeb) OrderAlerts.prepareWebAudio();
+  // iPhone Safari often shows no Copy/Paste menu over Flutter's fields, so
+  // the web build uses Flutter's own text toolbar instead of the browser's.
+  if (kIsWeb) BrowserContextMenu.disableContextMenu();
   final language = LanguageProvider();
   await language.load();
   final theme = ThemeProvider();
