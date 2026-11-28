@@ -1,6 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
-
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:ordering/features/cart/models/cart_model.dart';
 import 'package:ordering/features/cart/models/sales_model.dart';
@@ -142,7 +141,7 @@ class CartProvider with ChangeNotifier {
   Future<CartModel> updateCart(
     String? token,
     CartModel cart, {
-    File? imageFile,
+    XFile? imageFile,
   }) async {
     try {
       final updatedCart = await _cartService.updateCartDetails(

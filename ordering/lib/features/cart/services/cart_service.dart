@@ -1,6 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
-
+import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:ordering/core/constants/api_constants.dart';
 import 'package:ordering/core/error/api_exception.dart';
@@ -92,7 +91,7 @@ class CartService {
   Future<CartModel> updateCartDetails(
     String? token,
     CartModel cart, {
-    File? imageFile,
+    XFile? imageFile,
   }) async {
     final updates = {
       "cartName": cart.cartName,
@@ -110,9 +109,8 @@ class CartService {
 
     // Upload the new image first, if one was selected.
     if (imageFile != null) {
-      // compressImage always writes a JPEG.
       final photo = await compressImage(imageFile);
-      const fileType = "image/jpeg";
+      final fileType = photoType(photo);
 
       final response = await http
           .post(

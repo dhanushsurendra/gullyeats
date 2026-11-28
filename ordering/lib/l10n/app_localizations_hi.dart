@@ -1538,4 +1538,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get voiceWaveOff => 'फ़ोन पर हाथ हिलाकर बोलें: बंद';
+
+  @override
+  String get webPushBanner =>
+      'GullyEats बंद हो या फ़ोन लॉक हो, तब भी नए ऑर्डर की सूचना पाएँ।';
+
+  @override
+  String get webPushTurnOnCaps => 'अलर्ट चालू करें';
+
+  @override
+  String get webPushAddToHome =>
+      'GullyEats बंद होने पर भी नए ऑर्डर सुनने के लिए इसे होम स्क्रीन पर जोड़ें: Share दबाएँ, फिर “Add to Home Screen”, और वहीं से खोलें।';
 }

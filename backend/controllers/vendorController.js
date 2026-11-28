@@ -6,6 +6,7 @@ const asyncHandler = require('../utils/asyncHandler')
 const { validatePhone, validateRole } = require('../utils/validators')
 const generatePin = require('../utils/generatePin')
 const push = require('../utils/push')
+const webPush = require('../utils/webPush')
 const DISABLED_MESSAGE = 'This account has been disabled. Please contact GullyEats support.'
 
 // The OTP comes back in the send-otp response, so it only works while a
@@ -269,6 +270,18 @@ exports.savePushId = asyncHandler(async (req, res) => {
     throw new Error('id is required')
   }
   await push.savePushId(req.user._id, id)
+  res.json({ success: true })
+})
+
+// POST /api/vendors/web-push: the vendor web app's browser push subscription
+// (iPhone vendors, from the home-screen app), so new orders reach it closed.
+exports.saveWebPush = asyncHandler(async (req, res) => {
+  const subscription = webPush.cleanSubscription(req.body?.subscription)
+  if (!subscription) {
+    res.status(400)
+    throw new Error('A push subscription is required')
+  }
+  await push.saveWebPush(req.user._id, subscription)
   res.json({ success: true })
 })
 

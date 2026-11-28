@@ -1,6 +1,7 @@
 import 'dart:convert';
-import 'dart:io';
-
+import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:ordering/core/utils/compress_image.dart';
 import 'package:http/http.dart' as http;
 import 'package:ordering/core/constants/api_constants.dart';
 import 'package:ordering/core/error/api_exception.dart';
@@ -130,11 +131,13 @@ class MenuService {
   Future<({String fileUrl, String? oldImageUrl})> uploadMenuItemPhoto(
     String? token,
     String cartId,
-    File imageFile, {
+    XFile imageFile, {
     String? menuItemId,
   }) async {
-    final extension = imageFile.path.split('.').last.toLowerCase();
-    final fileType = "image/$extension";
+    // On the web the path is a blob URL with no extension.
+    final fileType = kIsWeb
+        ? photoType(imageFile)
+        : "image/${imageFile.path.split('.').last.toLowerCase()}";
 
     // Generate URL
     final url = menuItemId == null

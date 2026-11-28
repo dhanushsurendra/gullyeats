@@ -1561,4 +1561,15 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get voiceWaveOff => 'ಫೋನ್ ಮೇಲೆ ಕೈ ಆಡಿಸಿ ಮಾತನಾಡಿ: ಆಫ್';
+
+  @override
+  String get webPushBanner =>
+      'GullyEats ಮುಚ್ಚಿದ್ದರೂ ಅಥವಾ ಫೋನ್ ಲಾಕ್ ಆಗಿದ್ದರೂ ಹೊಸ ಆರ್ಡರ್‌ಗಳ ಸೂಚನೆ ಪಡೆಯಿರಿ.';
+
+  @override
+  String get webPushTurnOnCaps => 'ಅಲರ್ಟ್ ಆನ್ ಮಾಡಿ';
+
+  @override
+  String get webPushAddToHome =>
+      'GullyEats ಮುಚ್ಚಿದಾಗಲೂ ಹೊಸ ಆರ್ಡರ್‌ಗಳನ್ನು ಕೇಳಲು ಇದನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ: Share ಒತ್ತಿ, ನಂತರ “Add to Home Screen”, ಮತ್ತು ಅಲ್ಲಿಂದ ತೆರೆಯಿರಿ.';
 }

@@ -1,5 +1,5 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart';
+import 'package:ordering/core/utils/compress_image.dart';
 import 'package:flutter/material.dart';
 import 'package:ordering/core/widgets/skeleton.dart';
 import 'package:image_picker/image_picker.dart';
@@ -17,7 +17,7 @@ import 'package:ordering/core/utils/preview_width.dart';
 /// gallery picker — matching the existing cart-verification flow.
 class CartPhotoField extends StatefulWidget {
   final String? existingImageUrl;
-  final ValueChanged<File> onPhotoCaptured;
+  final ValueChanged<XFile> onPhotoCaptured;
 
   const CartPhotoField({
     super.key,
@@ -30,13 +30,16 @@ class CartPhotoField extends StatefulWidget {
 }
 
 class _CartPhotoFieldState extends State<CartPhotoField> {
-  File? _newPhoto;
+  XFile? _newPhoto;
   bool _isOpeningCamera = false;
 
   Future<void> _openCamera() async {
     setState(() => _isOpeningCamera = true);
 
-    final status = await Permission.camera.request();
+    final status = kIsWeb
+        // Safari asks for the camera itself when it opens.
+        ? PermissionStatus.granted
+        : await Permission.camera.request();
 
     if (status.isDenied || status.isPermanentlyDenied) {
       if (!mounted) return;
@@ -52,20 +55,14 @@ class _CartPhotoFieldState extends State<CartPhotoField> {
       return;
     }
 
-    final picker = ImagePicker();
-    final XFile? photo = await picker.pickImage(
-      source: ImageSource.camera,
-      preferredCameraDevice: CameraDevice.rear,
-      imageQuality: 90,
-    );
+    final photo = await pickPhoto(ImageSource.camera);
 
     if (!mounted) return;
     setState(() => _isOpeningCamera = false);
 
     if (photo != null) {
-      final file = File(photo.path);
-      setState(() => _newPhoto = file);
-      widget.onPhotoCaptured(file);
+      setState(() => _newPhoto = photo);
+      widget.onPhotoCaptured(photo);
     }
   }
 
@@ -115,7 +112,7 @@ class _CartPhotoFieldState extends State<CartPhotoField> {
               border: Border.all(color: AppColors.grey200),
             ),
             child: hasNewPhoto
-                ? Image.file(
+                ? pickedImage(
                     _newPhoto!,
                     fit: BoxFit.cover,
                     width: double.infinity,

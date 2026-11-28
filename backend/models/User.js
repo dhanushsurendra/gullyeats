@@ -49,6 +49,12 @@ const userSchema = new mongoose.Schema(
     // Firebase Installation IDs of the phones logged in as this user, for
     // push notifications (see utils/push.js).
     pushIds: { type: [String], select: false },
+    // Browser push subscriptions of the vendor web app (iPhone vendors, who
+    // have no Android app), sent alongside pushIds by utils/push.js.
+    webPushSubs: {
+      type: [{ _id: false, endpoint: String, keys: { p256dh: String, auth: String } }],
+      select: false,
+    },
     otpHash: String,
     otpExpiresAt: Date,
   },

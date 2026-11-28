@@ -1577,4 +1577,15 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get voiceWaveOff => 'ஃபோன் மேல் கையசைத்து பேசு: ஆஃப்';
+
+  @override
+  String get webPushBanner =>
+      'GullyEats மூடியிருந்தாலும் போன் லாக் ஆகியிருந்தாலும் புதிய ஆர்டர்களின் அறிவிப்பைப் பெறுங்கள்.';
+
+  @override
+  String get webPushTurnOnCaps => 'அலர்ட்டை இயக்கு';
+
+  @override
+  String get webPushAddToHome =>
+      'GullyEats மூடியிருக்கும்போதும் புதிய ஆர்டர்களைக் கேட்க, இதை ஹோம் ஸ்கிரீனில் சேர்க்கவும்: Share-ஐத் தட்டி, “Add to Home Screen”-ஐத் தேர்ந்தெடுத்து, அங்கிருந்து திறக்கவும்.';
 }

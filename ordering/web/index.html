@@ -44,6 +44,20 @@
   <!-- Platform-fee payment (razorpay_flutter is Android-only). -->
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script>
+    // Flutter resizes photos with OffscreenCanvas, which Safari has only
+    // from iOS 16.4; on older iPhones photos stayed blank without this.
+    if (!window.OffscreenCanvas) window.OffscreenCanvas = function (w, h) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.transferToImageBitmap = () => {
+        const copy = document.createElement('canvas');
+        copy.width = c.width; copy.height = c.height;
+        copy.getContext('2d').drawImage(c, 0, 0);
+        return copy;
+      };
+      return c;
+    };
+
     // Keep the screen on while the app is open, so new orders still ring
     // (iPhone Safari 16.4+, HTTPS only). Re-taken after every app switch.
     let wakeLock = null;
@@ -57,6 +71,30 @@
     document.addEventListener('visibilitychange', keepAwake);
     document.addEventListener('touchend', keepAwake);
     keepAwake();
+
+    // Order alerts when the app is closed (Web Push, push-sw.js). iPhone
+    // allows it only in the home-screen app (iOS 16.4+), and asks only from
+    // a tap, so subscribe() must start inside one. Called from Dart.
+    window.gullyPush = {
+      state() {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'unsupported';
+        return Notification.permission;
+      },
+      async subscribe(key) {
+        if (await Notification.requestPermission() !== 'granted') return null;
+        const reg = await navigator.serviceWorker.register('push-sw.js');
+        await navigator.serviceWorker.ready;
+        const raw = atob((key + '='.repeat((4 - key.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+        const sub = await reg.pushManager.getSubscription() ||
+          await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, (c) => c.charCodeAt(0)) });
+        return JSON.stringify(sub);
+      },
+      async unsubscribe() {
+        const reg = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration();
+        const sub = reg && await reg.pushManager.getSubscription();
+        if (sub) await sub.unsubscribe();
+      },
+    };
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>

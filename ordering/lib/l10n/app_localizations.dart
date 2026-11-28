@@ -2831,6 +2831,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wave over the phone to talk: off'**
   String get voiceWaveOff;
+
+  /// No description provided for @webPushBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Get new orders even when GullyEats is closed or your phone is locked.'**
+  String get webPushBanner;
+
+  /// No description provided for @webPushTurnOnCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'TURN ON ALERTS'**
+  String get webPushTurnOnCaps;
+
+  /// No description provided for @webPushAddToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'To hear new orders when GullyEats is closed, add it to your Home Screen: tap Share, then “Add to Home Screen”, and open it from there.'**
+  String get webPushAddToHome;
 }
 
 class _AppLocalizationsDelegate

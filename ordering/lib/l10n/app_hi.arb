@@ -454,5 +454,8 @@
   "voiceMicNeeded": "आवाज़ से ऑर्डर लेने के लिए माइक्रोफ़ोन की अनुमति दें",
   "voiceUnavailable": "इस फ़ोन पर आवाज़ से ऑर्डर उपलब्ध नहीं है",
   "voiceWaveOn": "फ़ोन पर हाथ हिलाकर बोलें: चालू",
-  "voiceWaveOff": "फ़ोन पर हाथ हिलाकर बोलें: बंद"
+  "voiceWaveOff": "फ़ोन पर हाथ हिलाकर बोलें: बंद",
+  "webPushBanner": "GullyEats बंद हो या फ़ोन लॉक हो, तब भी नए ऑर्डर की सूचना पाएँ।",
+  "webPushTurnOnCaps": "अलर्ट चालू करें",
+  "webPushAddToHome": "GullyEats बंद होने पर भी नए ऑर्डर सुनने के लिए इसे होम स्क्रीन पर जोड़ें: Share दबाएँ, फिर “Add to Home Screen”, और वहीं से खोलें।"
 }

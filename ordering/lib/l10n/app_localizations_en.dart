@@ -1560,4 +1560,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceWaveOff => 'Wave over the phone to talk: off';
+
+  @override
+  String get webPushBanner =>
+      'Get new orders even when GullyEats is closed or your phone is locked.';
+
+  @override
+  String get webPushTurnOnCaps => 'TURN ON ALERTS';
+
+  @override
+  String get webPushAddToHome =>
+      'To hear new orders when GullyEats is closed, add it to your Home Screen: tap Share, then “Add to Home Screen”, and open it from there.';
 }

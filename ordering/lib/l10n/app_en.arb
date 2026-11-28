@@ -805,5 +805,8 @@
   "voiceMicNeeded": "Allow the microphone to take orders by voice",
   "voiceUnavailable": "Voice orders aren't available on this phone",
   "voiceWaveOn": "Wave over the phone to talk: on",
-  "voiceWaveOff": "Wave over the phone to talk: off"
+  "voiceWaveOff": "Wave over the phone to talk: off",
+  "webPushBanner": "Get new orders even when GullyEats is closed or your phone is locked.",
+  "webPushTurnOnCaps": "TURN ON ALERTS",
+  "webPushAddToHome": "To hear new orders when GullyEats is closed, add it to your Home Screen: tap Share, then “Add to Home Screen”, and open it from there."
 }

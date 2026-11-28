@@ -9,6 +9,7 @@ const {
   changePin,
   resetPin,
   savePushId,
+  saveWebPush,
   appVersion,
 } = require('../controllers/vendorController')
 
@@ -53,6 +54,7 @@ router.post(
 router.post('/reset-pin', auth, resetPin)
 
 router.post('/push-id', auth, savePushId)
+router.post('/web-push', auth, saveWebPush)
 router.get('/app-version', appVersion)
 
 module.exports = router
